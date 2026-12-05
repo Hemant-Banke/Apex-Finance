@@ -12,6 +12,7 @@ import GardenEmpty from '../ui/GardenEmpty';
 import Divider from '../ui/Divider';
 import BandCursor from './BandCursor';
 import { TooltipPanel } from './ChartTooltip';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 const CASH_HOME = { bank: 'bank accounts', brokerage: 'brokerage accounts', retirement: 'retirement accounts', wallet: 'wallets', other: 'other accounts' };
@@ -81,7 +82,7 @@ function FlowTooltip({ active, payload, label }) {
 function Insight({ label, figure, change, invertChange, note, children }) {
   return (
     <div style={{ minWidth: 0, padding: '14px 0', borderTop: '1px solid var(--color-border-subtle)' }}>
-      <p className="col-head" style={{ marginBottom: 6 }}>{label}</p>
+      <p className="col-head" style={{ marginBottom: 6 }}><Tip term={label}>{label}</Tip></p>
       <p style={{ display: 'flex', alignItems: 'baseline', gap: 10, whiteSpace: 'nowrap' }}>
         <span className="figure" style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--color-text-primary)' }}>{figure}</span>
         {change != null && Math.abs(change) >= 0.05 && (

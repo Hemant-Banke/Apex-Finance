@@ -8,6 +8,7 @@ import {
   formatCurrency, formatNativeCurrency, compactIfLarge, formatPct, formatSigned, formatCount, formatDate, pnlColor,
 } from '../../lib/utils';
 import { assetTypeLabel, isSelfPricedHolding } from '../../lib/constants';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 const gridOf = (sell) => `minmax(0, 1.5fr) minmax(110px, 1.5fr) 104px 92px 74px ${sell ? '86px' : '18px'}`;
@@ -44,7 +45,7 @@ export function GainBar({ h, scale, height = 8 }) {
 function Stat({ label, children, color, sub, plain = false }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <p className="col-head" style={{ marginBottom: 5 }}>{label}</p>
+      <p className="col-head" style={{ marginBottom: 5 }}><Tip term={label}>{label}</Tip></p>
       <p className={plain ? 'text-sm' : 'figure text-sm'} style={{ color: color || 'var(--color-text-primary)' }}>{children}</p>
       {sub && <p className="figure" style={{ fontSize: 10.5, color: 'var(--color-text-muted)', marginTop: 2 }}>{sub}</p>}
     </div>
@@ -77,13 +78,13 @@ export default function HoldingsBook({ holdings = [], onSell, accountNames, init
         {COLS.map(c => {
           const on = c.key && sort.key === c.key;
           return (
-            <button key={c.label} type="button" onClick={c.key ? () => toggleSort(c.key) : undefined} title={c.hint}
+            <button key={c.label} type="button" onClick={c.key ? () => toggleSort(c.key) : undefined}
               className="col-head"
               style={{
                 textAlign: c.align || 'left', background: 'none', border: 'none', padding: 0,
                 cursor: c.key ? 'pointer' : 'help', color: on ? 'var(--color-accent)' : undefined,
               }}>
-              {c.label}{on ? (sort.dir < 0 ? ' ↓' : ' ↑') : ''}
+              <Tip term={c.label} text={c.hint}>{c.label}</Tip>{on ? (sort.dir < 0 ? ' ↓' : ' ↑') : ''}
             </button>
           );
         })}

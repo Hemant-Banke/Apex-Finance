@@ -144,6 +144,7 @@
 - `ui/SectionHeader.jsx` — Eyebrow/title/action header above a block.
 - `ui/Delta.jsx` — Signed change chip with arrow (`invert` for spending).
 - `ui/DivergingBar.jsx` — Signed bar from a shared zero.
+- `ui/Tip.jsx` — THE metric explainer: a dotted-underlined label that shows a short definition on hover/focus (Radix tooltip, popover surface). `text` wins, else `term` (or a string child) is looked up in `lib/glossary`. `MastheadFigure`, `Stat` and the figure/column helpers on every page use it.
 - `ui/SegmentedControl.jsx` — THE selector (pill track; pills fill the track edge to edge, no inner padding): every window/range/view/filter/tab and form choice. `size` sm/md/lg, `block`, `ringless` (no track border or tone ring), `solid` (active toned pill filled, light text — the Buy/Sell switch), options take `icon`/`hint`/`tone`/`count`, `children` for extra pills.
 - `ui/StepSlider.jsx` — Slider over a few ordered stops on a coloured gradient track (`stops: [{key,label,color,icon?,detached?}]`), lit up to the chosen stop; labels are clickable, keyboard/drag via a hidden range input. A leading `detached` stop (with an `icon`) sits off the scale, joined by a dotted line — an option that is not a point on it (the goal form's "Apex picks"). For SCALES (priority, risk) — unordered choices stay on `SegmentedControl`.
 - `ui/Switch.jsx` — On/off switch with label and optional sub-line, the whole row the control (white knob when on). Used by the sidebar's Live prices and the goal form's use-existing-money.
@@ -195,6 +196,7 @@
 
 ### Client (`client/src/lib/`)
 - `api.js` — Axios client + `authAPI`, `accountsAPI`, `transactionsAPI`, `dashboardAPI`, `subscriptionsAPI`, `marketAPI`, `marketsAPI`, `economyAPI`, `importAPI`, `categoriesAPI`, `networthAPI`, `assistantAPI` (`chat` streams over fetch), `mcpAPI`, `subscribeLoading`, `clearResponseCache` (GETs are cached 60s — priced ones 5 min, retired when a newer `X-Price-Snapshot` arrives — and shared while in flight; any write clears the cache).
+- `glossary.js` — One- or two-sentence definitions of every metric label (`explain(label)`: exact, case-insensitive, then patterns like "Beta to the …"). Add new metrics here, not inline.
 - `goals.js` — Goals for the UI: `GOAL_TYPES` (icons, default inflation and payout), `ASSET_COLORS`, `monthsUntil`, `goalModel` (one goal's own cost, corpus, mix — no simulation), `oddsTone`, `goalColours`, `GOAL_DEFAULTS`; re-exports `goalMath`.
 - `goalMath.js` — Dependency-free goal maths shared with the plan worker: `PRIORITIES`, `ASSETS`, `STRATEGIES`, `PAYOUT_MIX`, `mixAt` (glide path), `mixReturn`, `monthsBetween`, `withdrawals`, `requiredCorpus`, `addMonths`, `horizonLabel`.
 - `calendar.js` — Calendar performance, pure: `rollUp(days, 'day'|'month'|'year')` (gain summed, return compounded), `metricOf`, `periodStats` (best/worst, up/down, mean/median, sd, streaks), `maxDrawdown`, `cashTotals`, `byWeekday`, `byCalendarMonth`, `scaleCap`, `periodLabel`.

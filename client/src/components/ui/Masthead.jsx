@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Card from './Card';
+import Tip from './Tip';
 
 /**
  * The headline surface a page opens with.
@@ -62,12 +63,12 @@ export default function Masthead({ lead, action, band, to, title }) {
  * better; the figures just name their percentage.
  */
 // `tight` sets the figure and its caption as one unit: tight line boxes and a 3px gap.
-export function MastheadFigure({ label, value, pct, sub, accent, swatch, tight = false, stackPct = false }) {
+export function MastheadFigure({ label, tip, value, pct, sub, accent, swatch, tight = false, stackPct = false }) {
   return (
     <div style={{ minWidth: 0 }}>
       <p className="text-xs" style={{ color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
         {swatch && <span style={{ width: 7, height: 7, borderRadius: 2, background: swatch, flexShrink: 0 }} />}
-        {label}
+        {typeof label === 'string' ? <Tip term={label} text={tip}>{label}</Tip> : label}
       </p>
       <p style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginTop: 5, ...(tight && { lineHeight: 1.2 }) }}>
         <span className="figure" style={{ fontSize: '1.0625rem', fontWeight: 500, color: accent || 'var(--color-text-primary)' }}>

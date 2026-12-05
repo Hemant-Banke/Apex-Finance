@@ -1,3 +1,4 @@
+import Tip from '../ui/Tip';
 import { useMemo } from 'react';
 import { ComposedChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Legend } from 'recharts';
 import Card from '../ui/Card';
@@ -50,7 +51,7 @@ export default function FpiFlows({ fpi }) {
         <div>
           <div className="flex" style={{ gap: 10, paddingBottom: 8, borderBottom: '1px solid var(--color-border-subtle)' }}>
             <span className="col-head" style={{ flex: 1 }}>Year</span>
-            {['Equity', 'Debt', 'Total'].map(h => <span key={h} className="col-head" style={{ width: 86, textAlign: 'right' }}>{h}</span>)}
+            {['Equity', 'Debt', 'Total'].map(h => <span key={h} className="col-head" style={{ width: 86, textAlign: 'right' }}><Tip text={`Foreign portfolio investors’ net ${h === 'Total' ? 'buying across equity and debt' : `buying of Indian ${h.toLowerCase()}`}, ₹ crore.`}>{h}</Tip></span>)}
           </div>
           {years.map(y => (
             <div key={y.year} className="flex items-center" style={{ gap: 10, padding: '9px 0', borderBottom: '1px solid var(--color-border-subtle)' }}>

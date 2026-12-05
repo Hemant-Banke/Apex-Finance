@@ -24,6 +24,7 @@ import AllocationPanel from '../components/portfolio/AllocationPanel';
 import PerformancePanel from '../components/portfolio/PerformancePanel';
 import CalendarPerformance from '../components/portfolio/CalendarPerformance';
 import { paddedDays } from '../lib/indicators';
+import Tip from '../components/ui/Tip';
 import { useBackState } from '../lib/backState';
 
 /**
@@ -150,7 +151,7 @@ export default function Analytics() {
           }
           action={
             <div style={{ textAlign: 'right' }}>
-              <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 5 }} title="Change since yesterday">1D</p>
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 5 }}><Tip text="Portfolio’s change since yesterday’s close, net of today’s buys and sells.">1D</Tip></p>
               <Delta value={Math.round(totals.dayChange || 0)} pct={totals.dayChangePct} compact stacked />
             </div>
           }

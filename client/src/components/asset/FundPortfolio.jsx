@@ -5,6 +5,7 @@ import Card from '../ui/Card';
 import ShowMore from '../ui/ShowMore';
 import SectionHeader from '../ui/SectionHeader';
 import AllocationBar from '../portfolio/AllocationBar';
+import Tip from '../ui/Tip';
 import { StatGrid } from '../stock/PricePerformance';
 
 const COLS = 'minmax(180px, 1.8fr) minmax(110px, 1fr) minmax(150px, 1fr)';
@@ -56,7 +57,7 @@ export default function FundPortfolio({ p, name }) {
             <div style={{ display: 'grid', gridTemplateColumns: COLS, gap: 12, padding: '0 12px 9px', borderBottom: '1px solid var(--color-border-subtle)' }}>
               <span className="col-head">Holding</span>
               <span className="col-head">{p.holdings.some(h => h.sector) ? 'Sector' : ''}</span>
-              <span className="col-head" style={{ textAlign: 'right' }}>Weight</span>
+              <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Share of the fund’s money in this holding.">Weight</Tip></span>
             </div>
             <ShowMore items={p.holdings} initial={10} noun="holdings"
               render={(h, i) => <HoldingRow key={`${h.name}-${i}`} h={h} max={maxW} />} />

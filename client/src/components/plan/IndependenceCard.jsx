@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { compactIfLarge, pnlColor } from '../../lib/utils';
 import Card from '../ui/Card';
 import SectionHeader from '../ui/SectionHeader';
+import Tip from '../ui/Tip';
 import DitherField from '../ui/DitherField';
 
 // Petals drift down the right side, clear of the figures on the left.
@@ -15,7 +16,7 @@ const span = (months) => (months < 24 ? `${months.toFixed(1)} mo` : `${(months /
 function Line({ label, value, tone, sub }) {
   return (
     <div className="flex items-center justify-between" style={{ gap: 12, padding: '10px 0', borderTop: '1px solid var(--color-border-subtle)' }}>
-      <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{label}</span>
+      <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}><Tip term={label}>{label}</Tip></span>
       <span style={{ textAlign: 'right' }}>
         <span className="figure text-sm" style={{ color: tone || 'var(--color-text-primary)', fontWeight: 500 }}>{value}</span>
         {sub && <span className="text-xs" style={{ display: 'block', color: 'var(--color-text-muted)', marginTop: 2 }}>{sub}</span>}

@@ -1,5 +1,6 @@
 import { formatPct, pnlColor } from '../../lib/utils';
 import Card from '../ui/Card';
+import Tip from '../ui/Tip';
 import SectionHeader from '../ui/SectionHeader';
 
 const WINDOWS = [['1m', '1M'], ['1y', '1Y'], ['3y', '3Y'], ['5y', '5Y']];
@@ -32,7 +33,7 @@ export default function ReturnSplit({ split, currency, assetLabel, sub, children
             {cols.map(([k, l]) => <span key={k} className="col-head" style={{ textAlign: 'right' }}>{l}</span>)}
           </div>
           {row(`${assetLabel} in ${currency}`, x => x.native)}
-          {row(`${currency} against the rupee`, x => x.fx)}
+          {row(<Tip text={`How much ${currency} gained (+) or lost (−) against the rupee. It compounds with the asset’s own return.`}>{`${currency} against the rupee`}</Tip>, x => x.fx)}
           {row('In rupees', x => x.inr, true)}
         </div>
       </div>

@@ -5,6 +5,7 @@ import ShowMore from '../ui/ShowMore';
 import HoldingLink from './HoldingLink';
 import AllocationBar, { OTHER_TONE, CASH_TONE } from './AllocationBar';
 import { STYLES } from '../../lib/portfolioStyle';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 const CLASS_META = [
@@ -268,8 +269,8 @@ function SliceDrill({ slice, rows, onClose }) {
 
 export function Figure({ label, value, sub, title }) {
   return (
-    <div title={title} style={{ minWidth: 0, paddingLeft: 12, borderLeft: '1px solid var(--color-border-hover)' }}>
-      <p className="col-head" style={{ marginBottom: 6 }}>{label}</p>
+    <div style={{ minWidth: 0, paddingLeft: 12, borderLeft: '1px solid var(--color-border-hover)' }}>
+      <p className="col-head" style={{ marginBottom: 6 }}><Tip term={label} text={title}>{label}</Tip></p>
       <p className="figure" style={{ fontSize: '1.15rem', fontWeight: 500, color: 'var(--color-text-primary)' }}>{value}</p>
       <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)', marginTop: 3 }}>{sub}</p>
     </div>

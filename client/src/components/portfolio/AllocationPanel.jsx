@@ -7,6 +7,7 @@ import SegmentedControl from '../ui/SegmentedControl';
 import ShowMore from '../ui/ShowMore';
 import AllocationBar, { OTHER_TONE, CASH_TONE } from './AllocationBar';
 import PortfolioProfile, { Figure } from './PortfolioProfile';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 const LENSES = {
@@ -148,14 +149,14 @@ export default function AllocationPanel({ holdings = [], cash = 0, accountNames,
 
       {stats && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 18, marginBottom: 22 }}>
-          <Figure label="Largest" value={`${stats.largestShare.toFixed(1)}%`} sub={stats.largest.name} />
+          <Figure label="Largest" title="Share of the whole held in the single largest position." value={`${stats.largestShare.toFixed(1)}%`} sub={stats.largest.name} />
           {stats.top3 != null && <Figure label="Top 3" value={`${stats.top3.toFixed(1)}%`} sub={`of ${stats.n} ${noun}${stats.hasCash ? ' incl. cash' : ''}`} />}
           {stats.effective != null && stats.n > 1 && (
             <Figure
               label="Behaves like"
               value={stats.effective.toFixed(1)}
               sub={`equal-sized ${lens === 'type' ? 'assets' : noun}`}
-              title="1 ÷ Σ(weight²). Equal weights give the full count; one dominant position pulls it toward 1."
+              title="How many equal-sized positions would be as diversified as yours. One dominant position pulls it toward 1."
             />
           )}
         </div>
@@ -164,17 +165,17 @@ export default function AllocationPanel({ holdings = [], cash = 0, accountNames,
       <div style={{ display: 'grid', gridTemplateColumns: '40px 1fr', alignItems: 'center', rowGap: 8, columnGap: 12 }}>
         <span className="col-head">Value</span>
         <AllocationBar items={bar} height={14} legend={false} active={active} onActive={setActive} />
-        <span className="col-head">Cost</span>
+        <span className="col-head"><Tip text="The same split, by what you paid rather than what it is worth now.">Cost</Tip></span>
         <AllocationBar items={costBar} height={6} legend={false} active={active} onActive={setActive} muted />
       </div>
 
       <div style={{ marginTop: 26 }}>
         <div className="flex items-center" style={{ gap: 16, paddingBottom: 10, borderBottom: '1px solid var(--color-border-subtle)' }}>
           <span className="col-head" style={{ flex: 1 }}>{LENSES[lens].label}</span>
-          <span className="col-head" style={{ width: 180, flexShrink: 0 }}>Weight</span>
-          <span className="col-head" style={{ width: 74, textAlign: 'right', flexShrink: 0 }} title="Weight now, less its share of cost — what the market did to the mix">Drift</span>
+          <span className="col-head" style={{ width: 180, flexShrink: 0 }}><Tip term="Weight">Weight</Tip></span>
+          <span className="col-head" style={{ width: 74, textAlign: 'right', flexShrink: 0 }}><Tip text="Weight now minus its share of cost, in points: what market moves did to the mix.">Drift</Tip></span>
           <span className="col-head" style={{ width: 92, textAlign: 'right', flexShrink: 0 }}>Value</span>
-          <span className="col-head" style={{ width: 120, textAlign: 'right', flexShrink: 0 }}>Return</span>
+          <span className="col-head" style={{ width: 120, textAlign: 'right', flexShrink: 0 }}><Tip text="Unrealised gain as a percentage of cost.">Return</Tip></span>
         </div>
 
         <ShowMore items={rows} initial={6} noun={noun}

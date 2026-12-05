@@ -1,4 +1,5 @@
 import ShowMore from '../ui/ShowMore';
+import Tip from '../ui/Tip';
 import { compactIfLarge, monthLabel, pnlColor } from '../../lib/utils';
 
 // One ruled line per active month (newest first), closing on an Average-month summary.
@@ -9,10 +10,10 @@ function LedgerHead() {
   return (
     <div className="flex items-center" style={{ gap: 16, paddingBottom: 10, borderBottom: '1px solid var(--color-border-subtle)' }}>
       <span className="col-head" style={{ flex: 1, minWidth: 96 }}>Month</span>
-      <span className="col-head" style={{ width: COL.money, textAlign: 'right', flexShrink: 0 }}>In</span>
-      <span className="col-head" style={{ width: COL.money, textAlign: 'right', flexShrink: 0 }}>Out</span>
-      <span className="col-head" style={{ width: COL.money, textAlign: 'right', flexShrink: 0 }}>Net</span>
-      <span className="col-head" style={{ width: COL.rate,  textAlign: 'right', flexShrink: 0 }}>Saved</span>
+      <span className="col-head" style={{ width: COL.money, textAlign: 'right', flexShrink: 0 }}><Tip text="Income recorded that month.">In</Tip></span>
+      <span className="col-head" style={{ width: COL.money, textAlign: 'right', flexShrink: 0 }}><Tip text="Expenses recorded that month.">Out</Tip></span>
+      <span className="col-head" style={{ width: COL.money, textAlign: 'right', flexShrink: 0 }}><Tip text="In minus Out.">Net</Tip></span>
+      <span className="col-head" style={{ width: COL.rate,  textAlign: 'right', flexShrink: 0 }}><Tip text="Share of the month’s income left after spending.">Saved</Tip></span>
     </div>
   );
 }

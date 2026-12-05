@@ -4,6 +4,7 @@ import SectionHeader from '../ui/SectionHeader';
 import ChartTooltip from '../charts/ChartTooltip';
 import { CHART_COLORS, pnlColor, fiscalQuarter, monthLabel, formatPoints, formatCount, formatPct, dayLabel, ACTIVE_DOT } from '../../lib/utils';
 import ShowMore from '../ui/ShowMore';
+import Tip from '../ui/Tip';
 import AllocationBar from '../portfolio/AllocationBar';
 
 /**
@@ -72,9 +73,9 @@ export default function Ownership({ ownership, money }) {
         <div style={{ minWidth: 520 }}>
           <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, paddingBottom: 9, borderBottom: '1px solid var(--color-border-subtle)' }}>
             <span className="col-head">Holder</span>
-            <span className="col-head" style={{ textAlign: 'right' }}>Holding</span>
-            <span className="col-head" style={{ textAlign: 'right' }}>1 quarter</span>
-            <span className="col-head" style={{ textAlign: 'right' }}>1 year</span>
+            <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Share of the company this group owns.">Holding</Tip></span>
+            <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Change in percentage points over the last quarter.">1 quarter</Tip></span>
+            <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Change in percentage points over the last year.">1 year</Tip></span>
             <span className="col-head" style={{ textAlign: 'right' }} title={`Since ${monthLabel(since)}`}>Since {fiscalQuarter(since)?.short || monthLabel(since)}</span>
           </div>
           {groups.map(g => (
@@ -134,7 +135,7 @@ function Holders({ o, money }) {
           <div style={{ minWidth: 460 }}>
             <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, paddingBottom: 9, borderBottom: '1px solid var(--color-border-subtle)' }}>
               <span className="col-head">Largest holders</span>
-              {['Stake', 'Worth', 'Last change'].map(h => <span key={h} className="col-head" style={{ textAlign: 'right' }}>{h}</span>)}
+              {['Stake', 'Worth', 'Last change'].map(h => <span key={h} className="col-head" style={{ textAlign: 'right' }}><Tip term={h}>{h}</Tip></span>)}
             </div>
             <ShowMore items={o.top} initial={6} noun="holders" render={(h) => (
               <div key={h.name} style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, padding: '10px 0', borderBottom: '1px solid var(--color-border-subtle)', alignItems: 'baseline' }}>

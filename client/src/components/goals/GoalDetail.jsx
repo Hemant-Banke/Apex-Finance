@@ -6,6 +6,7 @@ import PlanAccount from './PlanAccount';
 import { LeverEffects } from './PlanLevers';
 import { GoalFanChart, GlidePathChart } from './GoalCharts';
 import { compactIfLarge, formatCurrency, formatPoints, MONTHS_SHORT } from '../../lib/utils';
+import Tip from '../ui/Tip';
 import {
   GOAL_TYPES, PRIORITIES, ASSETS, ASSET_KEYS, ASSET_COLORS, STRATEGIES, mixAt, mixReturn, addMonths, horizonLabel, oddsTone,
 } from '../../lib/goals';
@@ -16,7 +17,7 @@ const monthYear = (iso) => `${MONTHS_SHORT[Number(String(iso).slice(5, 7)) - 1]}
 function Stat({ label, value, sub, tone }) {
   return (
     <div style={{ minWidth: 0, paddingLeft: 14, borderLeft: '1px solid var(--color-border-hover)' }}>
-      <p className="col-head" style={{ marginBottom: 6 }}>{label}</p>
+      <p className="col-head" style={{ marginBottom: 6 }}><Tip term={label}>{label}</Tip></p>
       <p className="figure" style={{ fontSize: '1.1rem', fontWeight: 500, color: tone || 'var(--color-text-primary)' }}>{value}</p>
       {sub && <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: 4, lineHeight: 1.45 }}>{sub}</p>}
     </div>

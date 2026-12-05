@@ -21,6 +21,7 @@ import { StatGrid, RangeBar, Performance } from '../components/stock/PricePerfor
 import PositionCard from '../components/portfolio/PositionCard';
 import AssetIcon from '../components/market/AssetIcon';
 import HoldingExperience from '../components/asset/HoldingExperience';
+import Tip from '../components/ui/Tip';
 import { useBackState } from '../lib/backState';
 
 /**
@@ -194,9 +195,9 @@ function Analysts({ a, price, earnings, money }) {
             style={{ marginBottom: 14 }} />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 76px 76px 70px', gap: 10, paddingBottom: 8, borderBottom: '1px solid var(--color-border-subtle)' }}>
             <span className="col-head">Quarter</span>
-            <span className="col-head" style={{ textAlign: 'right' }}>Reported</span>
-            <span className="col-head" style={{ textAlign: 'right' }}>Expected</span>
-            <span className="col-head" style={{ textAlign: 'right' }}>Surprise</span>
+            <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Earnings per share the company actually reported.">Reported</Tip></span>
+            <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Analysts’ average EPS forecast before the results.">Expected</Tip></span>
+            <span className="col-head" style={{ textAlign: 'right' }}><Tip text="How far reported EPS beat (+) or missed (−) the forecast.">Surprise</Tip></span>
           </div>
           {[...surprises].reverse().map(e => (
             <div key={e.periodEnd} style={{ display: 'grid', gridTemplateColumns: '1fr 76px 76px 70px', gap: 10, padding: '10px 0', borderBottom: '1px solid var(--color-border-subtle)', alignItems: 'baseline' }}>

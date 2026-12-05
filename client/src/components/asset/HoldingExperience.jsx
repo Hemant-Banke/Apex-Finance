@@ -1,5 +1,6 @@
 import { formatCurrency, formatPct, pnlColor, dayLabel, compactIfLarge, formatCompactNative } from '../../lib/utils';
 import Card from '../ui/Card';
+import Tip from '../ui/Tip';
 import SectionHeader from '../ui/SectionHeader';
 
 const SIP_COLS = 'minmax(90px, 1fr) repeat(4, minmax(80px, 1fr))';
@@ -15,9 +16,9 @@ export default function HoldingExperience({ exp, name, benchmark, currency }) {
   const foreign = currency && currency !== 'INR';
   const amt = foreign ? (v) => formatCompactNative(v, currency) : (v) => compactIfLarge(v, formatCurrency);
   const bench = benchmark?.label;
-  const head = (cols, labels) => (
+  const head = (cols, labels, tips = []) => (
     <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 8, paddingBottom: 9, borderBottom: '1px solid var(--color-border-subtle)' }}>
-      {labels.map((l, i) => <span key={l} className="col-head" style={{ textAlign: i ? 'right' : 'left' }}>{l}</span>)}
+      {labels.map((l, i) => <span key={l} className="col-head" style={{ textAlign: i ? 'right' : 'left' }}>{tips[i] ? <Tip text={tips[i]}>{l}</Tip> : l}</span>)}
     </div>
   );
   const cell = (v, fmt, color) => (
@@ -38,7 +39,8 @@ export default function HoldingExperience({ exp, name, benchmark, currency }) {
           </p>
           <div style={{ overflowX: 'auto' }}>
             <div style={{ minWidth: 460 }}>
-              {head(SIP_COLS, ['SIP over', 'Invested', 'Worth today', 'Return a year', bench ? `${bench} SIP` : 'Benchmark'])}
+              {head(SIP_COLS, ['SIP over', 'Invested', 'Worth today', 'Return a year', bench ? `${bench} SIP` : 'Benchmark'],
+                [null, 'Total of the monthly instalments.', 'What those instalments are worth at today’s price.', 'XIRR: the annual rate that turns the instalments into today’s value.', 'The same SIP made in the benchmark, as XIRR.'])}
               {exp.sip.map(s => (
                 <div key={s.years} style={rowStyle(SIP_COLS)}>
                   <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{s.years} year{s.years > 1 ? 's' : ''}</span>
@@ -63,7 +65,8 @@ export default function HoldingExperience({ exp, name, benchmark, currency }) {
           </p>
           <div style={{ overflowX: 'auto' }}>
             <div style={{ minWidth: 520 }}>
-              {head(ROLL_COLS, ['Held for', 'Worst', 'Typical', 'Best', 'Made money', bench ? `Beat ${bench}` : 'Beat benchmark'])}
+              {head(ROLL_COLS, ['Held for', 'Worst', 'Typical', 'Best', 'Made money', bench ? `Beat ${bench}` : 'Beat benchmark'],
+                [null, 'Worst return of any holding period this long.', 'Median return: half the periods did better.', 'Best return of any holding period this long.', 'Share of periods that ended with a gain.', 'Share of periods in which it beat the benchmark.'])}
               {exp.rolling.map(r => (
                 <div key={r.years} style={rowStyle(ROLL_COLS)}>
                   <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{r.years} year{r.years > 1 ? 's' : ''}</span>

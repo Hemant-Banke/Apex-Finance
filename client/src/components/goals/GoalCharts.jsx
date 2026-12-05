@@ -1,6 +1,7 @@
 import { Area, Bar, BarChart, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { axisCompact, compactIfLarge, ACTIVE_DOT } from '../../lib/utils';
 import { ASSETS, ASSET_KEYS, ASSET_COLORS } from '../../lib/goals';
+import Tip from '../ui/Tip';
 import { TooltipPanel } from '../charts/ChartTooltip';
 
 const money = (v) => compactIfLarge(Math.round(v || 0));
@@ -17,7 +18,7 @@ function Head({ children }) {
 function Line2({ label, value, tone }) {
   return (
     <div className="flex items-baseline justify-between" style={{ gap: 14, marginTop: 3 }}>
-      <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{label}</span>
+      <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}><Tip term={label}>{label}</Tip></span>
       <span className="figure text-xs" style={{ color: tone || 'var(--color-text-primary)' }}>{value}</span>
     </div>
   );

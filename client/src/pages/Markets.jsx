@@ -15,6 +15,7 @@ import PriceGrapher from '../components/charts/PriceGrapher';
 import SectorMap from '../components/markets/SectorMap';
 import FlowsPanel from '../components/markets/FlowsPanel';
 import { PageBar } from '../components/layout/TopBar';
+import Tip from '../components/ui/Tip';
 import { paddedDays } from '../lib/indicators';
 
 /**
@@ -122,7 +123,7 @@ export default function Markets() {
           }
           action={
             <div style={{ textAlign: 'right' }}>
-              <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 5 }} title="The latest session's move">1D</p>
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 5 }}><Tip text="The Nifty 50’s move in the latest session.">1D</Tip></p>
               <Delta value={nifty.chg1d} pct={nifty.chg1d} amount={false} size="md" />
             </div>
           }
@@ -130,7 +131,7 @@ export default function Markets() {
             <>
               {bTotal > 0 && (
                 <>
-                  <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 8 }}>Breadth · every NSE-listed stock today</p>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 8 }}><Tip term="Breadth">Breadth</Tip> · every NSE-listed stock today</p>
                   <div style={{ display: 'flex', height: 6, borderRadius: 99, overflow: 'hidden', gap: 2, marginBottom: 16 }}
                     title={`${breadth.advances} advancing · ${breadth.unchanged} unchanged · ${breadth.declines} declining`}>
                     <div style={{ width: `${(breadth.advances / bTotal) * 100}%`, background: 'var(--color-success)' }} />
@@ -142,9 +143,9 @@ export default function Markets() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 20 }}>
                 {breadth && <MastheadFigure label="Advancing" swatch="var(--color-success)" value={formatCount(breadth.advances)} pct={bTotal ? (breadth.advances / bTotal) * 100 : null} />}
                 {breadth && <MastheadFigure label="Declining" swatch="var(--color-danger)" value={formatCount(breadth.declines)} pct={bTotal ? (breadth.declines / bTotal) * 100 : null} />}
-                <MastheadFigure label="This month"
+                <MastheadFigure label="This month" tip="Nifty 50’s change over the last month."
                   value={formatPct(nifty.chg1m, 1)} accent={pnlColor(nifty.chg1m)} />
-                <MastheadFigure label="This year"
+                <MastheadFigure label="This year" tip="Nifty 50’s change over the last year."
                   value={formatPct(nifty.chg1y, 1)} accent={pnlColor(nifty.chg1y)} />
               </div>
             </>

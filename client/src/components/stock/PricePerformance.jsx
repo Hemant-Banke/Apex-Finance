@@ -3,6 +3,7 @@ import { rupeeLevel } from '../../lib/markets';
 import Card from '../ui/Card';
 import ShowMore from '../ui/ShowMore';
 import SectionHeader from '../ui/SectionHeader';
+import Tip from '../ui/Tip';
 
 /**
  * The price-side pieces of an instrument page — a statistic grid, the 52-week range bar
@@ -14,10 +15,10 @@ import SectionHeader from '../ui/SectionHeader';
 
 
 /** A labelled statistic with an optional line saying what it means. */
-export function Stat({ label, value, note, tone, text = false }) {
+export function Stat({ label, tip, value, note, tone, text = false }) {
   return (
     <div style={{ minWidth: 0, padding: '12px 0', borderBottom: '1px solid var(--color-border-subtle)' }}>
-      <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{label}</p>
+      <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{typeof label === 'string' ? <Tip term={label} text={tip}>{label}</Tip> : label}</p>
       {/* Figures in the mono face; words (an industry, a city) in the text face. */}
       <p className={text ? 'text-sm' : 'figure'} style={{ fontSize: text ? '0.875rem' : '1rem', fontWeight: 500, marginTop: 4, color: tone || 'var(--color-text-primary)' }}>{value ?? '—'}</p>
       {note && <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: 3, lineHeight: 1.45 }}>{note}</p>}
@@ -37,7 +38,7 @@ export function StatGrid({ stats, initial = 8, noun = 'measures', style }) {
   return (
     <ShowMore items={shown} initial={initial} noun={noun}
       wrap={(body) => <div style={{ ...statGrid, ...style }}>{body}</div>}
-      render={(st) => <Stat key={st.label} {...st} />} />
+      render={(st) => <Stat key={typeof st.label === 'string' ? st.label : st.key} {...st} />} />
   );
 }
 
@@ -76,7 +77,7 @@ export function Performance({ perf, name, fmt = rupeeLevel, sub = "The share's r
   const grid = `110px repeat(${cols.length}, minmax(58px, 1fr))`;
   const row = (label, pick, colorFn) => (
     <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 8, padding: '10px 0', borderBottom: '1px solid var(--color-border-subtle)', alignItems: 'baseline' }}>
-      <span className="text-sm truncate" style={{ color: 'var(--color-text-secondary)' }}>{label}</span>
+      <span className="text-sm truncate" style={{ color: 'var(--color-text-secondary)' }}>{label === 'Gap' ? <Tip term="Gap">{label}</Tip> : label}</span>
       {cols.map(([k]) => {
         const v = pick(r[k]);
         return <span key={k} className="figure text-xs" style={{ textAlign: 'right', color: v == null ? 'var(--color-text-muted)' : colorFn(v) }}>{v == null ? '—' : colorFn === gapColor ? pp(v) : formatPct(v, 1)}</span>;
@@ -105,7 +106,7 @@ export function Performance({ perf, name, fmt = rupeeLevel, sub = "The share's r
       </div>
       {(r['3y']?.stockCagr != null || r['5y']?.stockCagr != null) && (
         <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: 10 }}>
-          Annualised: {['3y', '5y'].filter(k => r[k]?.stockCagr != null).map(k => (
+          <Tip term="Annualised">Annualised</Tip>: {['3y', '5y'].filter(k => r[k]?.stockCagr != null).map(k => (
             <span key={k} style={{ marginRight: 14 }}>
               {k.toUpperCase()} <span className="figure" style={{ color: pnlColor(r[k].stockCagr) }}>{formatPct(r[k].stockCagr, 1)}</span>
               {benchLabel && r[k].niftyCagr != null && <><span> a year vs the {benchLabel}&apos;s </span><span className="figure">{formatPct(r[k].niftyCagr, 1)}</span></>}

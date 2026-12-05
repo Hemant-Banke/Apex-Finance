@@ -1,6 +1,7 @@
 import Card from '../ui/Card';
 import Delta from '../ui/Delta';
 import { GainBar } from './HoldingsBook';
+import Tip from '../ui/Tip';
 import { formatCurrency, compactIfLarge, formatCount, formatSigned, formatPct, MONTHS_SHORT } from '../../lib/utils';
 
 const heldSince = (d) => {
@@ -9,10 +10,10 @@ const heldSince = (d) => {
 };
 
 // A figure never breaks mid-number; when the card is narrow, whole cells wrap instead.
-function Figure({ label, children, sub }) {
+function Figure({ label, tip, children, sub }) {
   return (
     <div style={{ whiteSpace: 'nowrap' }}>
-      <p className="col-head" style={{ marginBottom: 8 }}>{label}</p>
+      <p className="col-head" style={{ marginBottom: 8 }}><Tip term={label} text={tip}>{label}</Tip></p>
       {children}
       {sub && <p className="figure text-xs" style={{ color: 'var(--color-text-muted)', marginTop: 6 }}>{sub}</p>}
     </div>

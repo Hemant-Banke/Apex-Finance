@@ -8,6 +8,7 @@ import ShowMore from '../ui/ShowMore';
 import SegmentedControl from '../ui/SegmentedControl';
 import AssetIcon from '../market/AssetIcon';
 import HoldingLink from './HoldingLink';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 /**
@@ -122,7 +123,7 @@ export default function ContributionBreakdown({ account, bare = false }) {
           {/* The answer first: what the window returned, and how it splits. */}
           <div className="flex items-end" style={{ gap: 32, flexWrap: 'wrap', marginBottom: 24 }}>
             <div>
-              <p className="col-head" style={{ marginBottom: 6 }}>{label === 'All' ? 'All-time return' : `Return · ${label}`}</p>
+              <p className="col-head" style={{ marginBottom: 6 }}><Tip text="Gain over the window ÷ capital still committed at its close. Buys and sells are netted out, so new money is not counted as profit.">{label === 'All' ? 'All-time return' : `Return · ${label}`}</Tip></p>
               <p className="figure" style={{ fontSize: '1.5rem', fontWeight: 500, color: pnlColor(t.returnPct) }}>
                 {t.returnPct == null ? '—' : formatPct(t.returnPct, 2)}
               </p>
@@ -130,7 +131,7 @@ export default function ContributionBreakdown({ account, bare = false }) {
             <div style={{ paddingBottom: 3 }}>
               <p className="figure text-sm" style={{ color: pnlColor(t.gain) }}>{money(t.gain)}</p>
               <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: 2 }}>
-                on <span className="figure">{compactIfLarge(Math.round(t.capital || 0))}</span> committed
+                on <span className="figure">{compactIfLarge(Math.round(t.capital || 0))}</span> <Tip term="Committed">committed</Tip>
               </p>
             </div>
             <div style={{ paddingBottom: 3, marginLeft: 'auto', textAlign: 'right' }}>

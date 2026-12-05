@@ -6,6 +6,7 @@ import ShowMore from '../ui/ShowMore';
 import ChartTooltip from '../charts/ChartTooltip';
 import { CHART_COLORS, formatPct, pnlColor, fiscalYear, fiscalQuarter } from '../../lib/utils';
 import { companyMoney } from '../../lib/markets';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 /**
@@ -114,7 +115,7 @@ function AverageGrowth({ growth, fyLabel }) {
   return (
     <div style={{ marginBottom: 22 }}>
       <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--color-border-subtle)' }}>
-        <span className="col-head" style={{ whiteSpace: 'nowrap' }}>Average annual growth</span>
+        <span className="col-head" style={{ whiteSpace: 'nowrap' }}><Tip text="Compounded yearly growth over each span; 12M compares the last four quarters with the four before.">Average annual growth</Tip></span>
         {cols.map(([k, l]) => <span key={k} className="col-head" style={{ textAlign: 'right' }}>{l}</span>)}
       </div>
       {row('Revenue', 'revenue')}
@@ -191,7 +192,7 @@ export default function CompanyFinancials({ financials, money = companyMoney() }
             <span className="col-head">{period === 'annual' ? 'Year' : 'Quarter'}</span>
             {/* Keyed by FIELD: two columns share the label "YoY", and duplicate keys left
                 stale cells behind when the measure switched. */}
-            {view.cols.map(c => <span key={c.field} className="col-head" style={{ textAlign: 'right' }}>{c.label}</span>)}
+            {view.cols.map(c => <span key={c.field} className="col-head" style={{ textAlign: 'right' }}><Tip term={c.label}>{c.label}</Tip></span>)}
           </div>
           {/* Newest first — the period being judged is the one just reported; the rest
               of the history folds. */}

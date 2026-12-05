@@ -2,6 +2,7 @@ import { formatCurrency, formatNativeCurrency } from '../../lib/utils';
 import Card from '../ui/Card';
 import SectionHeader from '../ui/SectionHeader';
 import { Stat, StatGrid, RangeBar } from '../stock/PricePerformance';
+import Tip from '../ui/Tip';
 import ReturnSplit from './ReturnSplit';
 
 /** Gold or silver as an Indian buyer meets it: by purity, against the world price, and the rupee's part in the return. */
@@ -15,7 +16,7 @@ export default function MetalProfile({ p, name }) {
         <SectionHeader eyebrow="Price by purity" size="sm"
           sub="The domestic price per gram of each common fineness — import duty, GST and the local premium included, making charges not" style={{ marginBottom: 16 }} />
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(140px, 1.4fr) 1fr 1fr', gap: 12, paddingBottom: 9, borderBottom: '1px solid var(--color-border-subtle)' }}>
-          <span className="col-head">Purity</span>
+          <span className="col-head"><Tip text="Share of pure metal: 24K is 99.9%, 22K 91.6%, 18K 75%.">Purity</Tip></span>
           <span className="col-head" style={{ textAlign: 'right' }}>Per gram</span>
           <span className="col-head" style={{ textAlign: 'right' }}>{bulk.label}</span>
         </div>

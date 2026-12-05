@@ -2,6 +2,7 @@ import Delta from '../ui/Delta';
 import Sparkline from '../ui/Sparkline';
 import { formatPct, pnlColor } from '../../lib/utils';
 import { Link } from 'react-router-dom';
+import Tip from '../ui/Tip';
 import { WINDOWS, formatLevel, assetPath } from '../../lib/markets';
 
 /**
@@ -26,7 +27,7 @@ export default function QuoteTile({ q }) {
     <Shell {...link} style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
       <div className="flex items-start justify-between" style={{ gap: 10 }}>
         <div style={{ minWidth: 0 }}>
-          <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{q.label}</p>
+          <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{q.fear ? <Tip term="India VIX">{q.label}</Tip> : q.label}</p>
           <p className="figure" style={{ fontSize: '1.0625rem', fontWeight: 500, color: 'var(--color-text-primary)', marginTop: 4, whiteSpace: 'nowrap' }}>
             {formatLevel(q.last, q.unit ? q.currency : undefined)}
           </p>

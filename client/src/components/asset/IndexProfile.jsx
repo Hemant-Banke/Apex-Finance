@@ -8,6 +8,7 @@ import SegmentedControl from '../ui/SegmentedControl';
 import DivergingBar from '../ui/DivergingBar';
 import AllocationBar from '../portfolio/AllocationBar';
 import { StatGrid } from '../stock/PricePerformance';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 /** An NSE index read like a fund: what it costs, how broad today's move is, and what it holds. */
@@ -77,8 +78,8 @@ function Composition({ c, name, changePct }) {
           <div style={{ display: 'grid', gridTemplateColumns: COLS, gap: 12, padding: '0 12px 9px', borderBottom: '1px solid var(--color-border-subtle)' }}>
             <span className="col-head">Company</span>
             <span className="col-head">Sector</span>
-            {['Weight', 'Today', '1Y'].map(h => <span key={h} className="col-head" style={{ textAlign: 'right' }}>{h}</span>)}
-            <span className="col-head" style={{ textAlign: 'center' }}>Contribution today</span>
+            {['Weight', 'Today', '1Y'].map(h => <span key={h} className="col-head" style={{ textAlign: 'right' }}>{h === 'Weight' ? <Tip text="Share of the index, by free-float market cap.">{h}</Tip> : h}</span>)}
+            <span className="col-head" style={{ textAlign: 'center' }}><Tip text="Points of the index’s move today that came from this stock: its weight × its move.">Contribution today</Tip></span>
           </div>
           <ShowMore key={view} items={rows} initial={10} ends={movers} noun="companies"
             render={(h) => <MemberRow key={h.symbol} h={h} max={maxContrib} />} />

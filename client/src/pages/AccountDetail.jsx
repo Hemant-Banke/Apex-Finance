@@ -33,6 +33,7 @@ import {
   Landmark, Wallet, Briefcase, BarChart2, Upload
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import Tip from '../components/ui/Tip';
 import { useBackState } from '../lib/backState';
 
 const SKIP_DELETE_KEY = 'apex_skip_tx_delete';
@@ -82,7 +83,7 @@ function AssetTicker({ symbol, exchange }) {
 function Figure({ label, value, sub }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <p className="heading-sm" style={{ marginBottom: 8, letterSpacing: '0.12em' }}>{label}</p>
+      <p className="heading-sm" style={{ marginBottom: 8, letterSpacing: '0.12em' }}><Tip term={label}>{label}</Tip></p>
       <p className="figure" style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--color-text-primary)' }}>
         {value}
       </p>

@@ -8,6 +8,7 @@ import ChartTooltip from '../charts/ChartTooltip';
 import BandCursor from '../charts/BandCursor';
 import SegmentedControl from '../ui/SegmentedControl';
 import { CHART_COLORS, formatCrore, pnlColor, axisCompact, dayLabel, formatCount, ACTIVE_DOT } from '../../lib/utils';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 /**
@@ -48,7 +49,7 @@ function FlowLedger({ summary }) {
     <div style={{ overflowX: 'auto' }}>
       <div style={{ minWidth: 460 }}>
         <div className="flex items-center" style={{ gap: 14, paddingBottom: 9, borderBottom: '1px solid var(--color-border-subtle)' }}>
-          <span className="col-head" style={{ flex: 1 }}>Net buying</span>
+          <span className="col-head" style={{ flex: 1 }}><Tip text="Purchases minus sales in Indian shares, ₹ crore. Positive means the group put money in.">Net buying</Tip></span>
           {WINDOW_COLS.map(c => (
             <span key={c.key} className="col-head" style={{ width: 112, textAlign: 'right', flexShrink: 0 }}>{c.label}</span>
           ))}
@@ -61,7 +62,7 @@ function FlowLedger({ summary }) {
               <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 9 }}>
                 <span style={{ width: 8, height: 8, borderRadius: 2, background: r.color, flexShrink: 0 }} />
                 <span style={{ minWidth: 0 }}>
-                  <span className="text-sm" style={{ color: 'var(--color-text-primary)', display: 'block' }}>{r.label}</span>
+                  <span className="text-sm" style={{ color: 'var(--color-text-primary)', display: 'block' }}><Tip term={r.label}>{r.label}</Tip></span>
                   <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                     {r.note}{through ? ` · to ${dayLabel(through)}` : ''}
                   </span>
@@ -167,7 +168,7 @@ function Positioning({ positioning }) {
   return (
     <Card>
       <SectionHeader
-        eyebrow="Positioning"
+        eyebrow={<Tip text="Index-futures open interest: how many contracts each group holds betting on a rise (long) or a fall (short).">Positioning</Tip>}
         size="sm"
         sub={`Index futures open interest by participant · ${dayLabel(date, true)}`}
         style={{ marginBottom: 20 }}
@@ -185,7 +186,7 @@ function Positioning({ positioning }) {
                     <span className="text-xs" style={{ color: 'var(--color-text-muted)', marginLeft: 8 }}>{meta.note}</span>
                   </span>
                   <span className="figure text-xs" style={{ color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
-                    {long == null ? '—' : `${long.toFixed(0)}% long`}
+                    {long == null ? '—' : <Tip text="Share of this group’s index-futures contracts that bet on a rise. Above 50% leans bullish.">{`${long.toFixed(0)}% long`}</Tip>}
                   </span>
                 </div>
                 {/* One continuous bar — long, then short. It used to carry a 2px gap

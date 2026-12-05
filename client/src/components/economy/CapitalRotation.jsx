@@ -1,3 +1,4 @@
+import Tip from '../ui/Tip';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Card from '../ui/Card';
@@ -20,7 +21,7 @@ const COLS = 'minmax(0, 1fr) 76px minmax(140px, 1.1fr) 64px';
 function Pull({ label, value, sub, series, tone }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 6 }}>{label}</p>
+      <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 6 }}><Tip term={label}>{label}</Tip></p>
       <div className="flex items-end justify-between" style={{ gap: 12 }}>
         <div>
           <p className="figure" style={{ fontSize: '1.15rem', color: 'var(--color-text-primary)' }}>{value}</p>
@@ -79,9 +80,9 @@ export default function CapitalRotation({ data, gsec10y }) {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: COLS, gap: 14, paddingBottom: 8, borderBottom: '1px solid var(--color-border-subtle)' }}>
         <span className="col-head">Market</span>
-        <span className="col-head" style={{ textAlign: 'right' }}>Return</span>
-        <span className="col-head" style={{ textAlign: 'center' }}>Against the world</span>
-        <span className="col-head" style={{ textAlign: 'right' }}>Gap</span>
+        <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Return of the country’s US-listed fund in dollars, so currency moves are included.">Return</Tip></span>
+        <span className="col-head" style={{ textAlign: 'center' }}><Tip text="Market’s dollar return minus the world index’s (ACWI), drawn from a shared zero.">Against the world</Tip></span>
+        <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Return minus the world’s, in percentage points.">Gap</Tip></span>
       </div>
       <ShowMore items={rows} initial={14} ends noun="markets" render={(m) => {
         const india = m.iso === 'IND';

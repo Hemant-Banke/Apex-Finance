@@ -1,3 +1,4 @@
+import Tip from '../ui/Tip';
 import { fireNumber, realRate, yearsToTarget } from '../../lib/fire';
 
 const SWRS = [3, 3.5, 4, 4.5];
@@ -22,7 +23,7 @@ export default function SensitivityGrid({ corpus, contribution, annualSpend, inf
   return (
     <div>
       <div style={{ display: 'grid', gridTemplateColumns: COLS, gap: 6, alignItems: 'end', marginBottom: 6 }}>
-        <span className="col-head" style={{ whiteSpace: 'nowrap' }}>Withdraw ↓</span>
+        <span className="col-head" style={{ whiteSpace: 'nowrap' }}><Tip text="Share of the corpus drawn each year. Each cell is the corpus you’d need at that rate and return.">Withdraw ↓</Tip></span>
         {RETURNS.map(r => <span key={r} className="col-head" style={{ textAlign: 'center' }}>{r}% return</span>)}
       </div>
       {SWRS.map((w, i) => (

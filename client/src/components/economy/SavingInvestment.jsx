@@ -1,3 +1,5 @@
+import Tip from '../ui/Tip';
+
 import { useMemo } from 'react';
 import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Legend } from 'recharts';
 import Card from '../ui/Card';
@@ -5,6 +7,12 @@ import SectionHeader from '../ui/SectionHeader';
 import ChartTooltip from '../charts/ChartTooltip';
 import BandCursor from '../charts/BandCursor';
 import { CHART_COLORS, formatPoints } from '../../lib/utils';
+
+const SI_TIPS = {
+  Saved: 'Gross national saving, as a share of GDP.',
+  Invested: 'Gross investment at home, as a share of GDP.',
+  Spare: 'Saved minus invested. Negative means the country leans on foreign capital.',
+};
 
 const AXIS = { fill: '#878D97', fontSize: 11 };
 const PARTS = [
@@ -45,7 +53,7 @@ export default function SavingInvestment({ saving }) {
         </ResponsiveContainer>
         <div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 72px 72px 72px', gap: 10, paddingBottom: 8, borderBottom: '1px solid var(--color-border-subtle)' }}>
-            {['', 'Saved', 'Invested', 'Spare'].map(h => <span key={h} className="col-head" style={{ textAlign: h ? 'right' : 'left' }}>{h}</span>)}
+            {['', 'Saved', 'Invested', 'Spare'].map(h => <span key={h} className="col-head" style={{ textAlign: h ? 'right' : 'left' }}>{h ? <Tip text={SI_TIPS[h]}>{h}</Tip> : h}</span>)}
           </div>
           {[...rows].reverse().map(y => (
             <div key={y.label} style={{ display: 'grid', gridTemplateColumns: '1fr 72px 72px 72px', gap: 10, padding: '9px 0', borderBottom: '1px solid var(--color-border-subtle)' }}>

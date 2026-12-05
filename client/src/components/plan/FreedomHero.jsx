@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { compactIfLarge } from '../../lib/utils';
 import Card from '../ui/Card';
+import Tip from '../ui/Tip';
 import DitherField from '../ui/DitherField';
 
 const money = (v) => compactIfLarge(Math.round(v || 0));
@@ -68,7 +69,7 @@ export default function FreedomHero({ m, s }) {
           </p>
           <div style={{ marginTop: 20, paddingLeft: 14, borderLeft: '2px solid var(--color-accent)', maxWidth: 440 }}>
             <div className="flex items-baseline justify-between" style={{ gap: 12 }}>
-              <span className="col-head">Coast FIRE</span>
+              <span className="col-head"><Tip term="Coast FIRE">Coast FIRE</Tip></span>
               <span className="figure text-xs" style={{ color: coasting ? 'var(--color-success)' : 'var(--color-text-secondary)' }}>
                 {coasting ? 'reached' : `${money(m.coast - m.corpus)} to go`}
               </span>
@@ -95,7 +96,7 @@ export default function FreedomHero({ m, s }) {
           return (
             <div key={v.k} style={{ minWidth: 0 }}>
               <div className="flex items-center justify-between" style={{ gap: 8 }}>
-                <span className="col-head" style={{ color: on ? 'var(--color-accent)' : undefined }}>{v.label}</span>
+                <span className="col-head" style={{ color: on ? 'var(--color-accent)' : undefined }}><Tip term={v.label}>{v.label}</Tip></span>
                 <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
                   {v.years === 0 ? 'reached' : v.years == null ? '70+ yrs' : `age ${(s.age + v.years).toFixed(0)}`}
                 </span>

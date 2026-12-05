@@ -66,7 +66,7 @@ export default function PeHistory({ history, name, sub, note, own }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 20, alignItems: 'start', marginBottom: 18 }}>
         <MastheadFigure label="P/E today" value={times(cur)}
           sub={own != null ? <p className="text-xs" style={{ color: muted }}>This fund&apos;s holdings {times(own)}</p> : null} />
-        <MastheadFigure label={`${win[1]} average`} value={times(w.avg)}
+        <MastheadFigure label={`${win[1]} average`} tip="Average weekly P/E over the window. The shaded band is one standard deviation either side." value={times(w.avg)}
           sub={<p className="text-xs" style={{ color: muted }}>Median {times(w.median)}</p>} />
         <MastheadFigure label="Versus average" value={w.vsAvg == null ? '—' : `${w.vsAvg > 0 ? '+' : '−'}${Math.abs(w.vsAvg).toFixed(0)}%`}
           sub={<p className="text-xs" style={{ color: muted }}>{w.vsAvg == null ? '' : w.vsAvg < 0 ? 'Cheaper than usual' : 'Dearer than usual'}</p>} />

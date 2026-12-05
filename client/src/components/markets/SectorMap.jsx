@@ -12,6 +12,7 @@ import { TooltipPanel } from '../charts/ChartTooltip';
 import { marketsAPI } from '../../lib/api';
 import { formatPct, pnlColor, formatCrore, formatPoints as pp, signedTone } from '../../lib/utils';
 import { WINDOWS, windowOf, formatLevel, stockPath } from '../../lib/markets';
+import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
 /**
@@ -166,9 +167,9 @@ function SectorTable({ items, field, onPick }) {
       <div style={{ minWidth: 760 }}>
         <div style={{ display: 'grid', gridTemplateColumns: SECTOR_COLS, gap: 14, padding: '0 10px 9px', borderBottom: '1px solid var(--color-border-subtle)' }}>
           <span className="col-head">Sector</span>
-          <span className="col-head" style={{ textAlign: 'center' }}>Against the market</span>
-          <span className="col-head" style={{ textAlign: 'right' }}>Gap</span>
-          <span className="col-head" style={{ textAlign: 'right' }}>Return</span>
+          <span className="col-head" style={{ textAlign: 'center' }}><Tip text="Sector’s return minus the Nifty 500’s, drawn from a shared zero.">Against the market</Tip></span>
+          <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Return minus the yardstick’s, in percentage points.">Gap</Tip></span>
+          <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Price return over the chosen window. A sector’s is cap-weighted.">Return</Tip></span>
           <span className="col-head">Best stock</span>
           <span className="col-head">Worst stock</span>
         </div>
@@ -207,9 +208,9 @@ function StockTable({ items }) {
       <div style={{ minWidth: 640 }}>
         <div style={{ display: 'grid', gridTemplateColumns: STOCK_COLS, gap: 14, padding: '0 10px 9px', borderBottom: '1px solid var(--color-border-subtle)' }}>
           <span className="col-head">Stock</span>
-          <span className="col-head" style={{ textAlign: 'center' }}>Against the sector</span>
-          <span className="col-head" style={{ textAlign: 'right' }}>Gap</span>
-          <span className="col-head" style={{ textAlign: 'right' }}>Return</span>
+          <span className="col-head" style={{ textAlign: 'center' }}><Tip text="Stock’s return minus its sector’s, drawn from a shared zero.">Against the sector</Tip></span>
+          <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Return minus the yardstick’s, in percentage points.">Gap</Tip></span>
+          <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Price return over the chosen window. A sector’s is cap-weighted.">Return</Tip></span>
           <span className="col-head" style={{ textAlign: 'right' }}>Price</span>
           <span className="col-head" style={{ textAlign: 'right' }}>Market cap</span>
         </div>

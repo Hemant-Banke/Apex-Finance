@@ -14,6 +14,7 @@ import Card from '../components/ui/Card';
 import GardenEmpty from '../components/ui/GardenEmpty';
 import Spinner from '../components/ui/Spinner';
 import Delta from '../components/ui/Delta';
+import Tip from '../components/ui/Tip';
 import SectionHeader from '../components/ui/SectionHeader';
 import Masthead, { MastheadFigure } from '../components/ui/Masthead';
 import TransactionRow from '../components/transactions/TransactionRow';
@@ -73,7 +74,7 @@ function NetWorthMasthead({ summary, totals, hasPortfolio }) {
     <Masthead
       lead={
         <>
-          <p className="eyebrow" style={{ marginBottom: 12 }}>Net worth</p>
+          <p className="eyebrow" style={{ marginBottom: 12 }}><Tip term="Net worth">Net worth</Tip></p>
           <h1 className="display-number" style={{ fontSize: 'clamp(1.6rem, 4vw, 2rem)', color: 'var(--color-text-primary)' }}>
             {formatCurrency(summary?.netWorth || 0)}
           </h1>
@@ -87,7 +88,9 @@ function NetWorthMasthead({ summary, totals, hasPortfolio }) {
             if (!c || c.partial) return null;
             return (
               <div key={key} style={{ textAlign: 'right' }}>
-                <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 4 }}>{label}</p>
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 4 }}>
+                  <Tip text={key === 'day' ? 'Change in net worth since yesterday: the portfolio’s move plus today’s cash flows.' : `Change in net worth over the last ${label}, from exactly that many days ago to now.`}>{label}</Tip>
+                </p>
                 <Delta value={c.abs} pct={c.pct} compact stacked />
               </div>
             );
@@ -101,7 +104,7 @@ function NetWorthMasthead({ summary, totals, hasPortfolio }) {
           {assets > 0 && (
             <div style={{ marginBottom: 18 }}>
               {/* No total here: it is Portfolio + Cash, printed just below. */}
-              <p className="heading-sm" style={{ letterSpacing: '0.12em', marginBottom: 8 }}>Assets</p>
+              <p className="heading-sm" style={{ letterSpacing: '0.12em', marginBottom: 8 }}><Tip term="Assets">Assets</Tip></p>
               <div style={{ display: 'flex', gap: 2, height: 6, borderRadius: 99, overflow: 'hidden' }}>
                 <div title={`Cash · ${formatCurrency(cash)}`}
                   style={{ width: `${cashPct}%`, background: 'var(--color-text-muted)', opacity: 0.55 }} />
@@ -210,7 +213,7 @@ function VitalSigns({ totals, year, profile, summary, incExp, plan }) {
         {tiles.map((t, i) => (
           <Link key={t.label} to={t.to} className="vital-tile" style={{ borderLeft: i ? '1px solid var(--color-border-subtle)' : 'none' }}>
             <span className="flex items-center justify-between" style={{ gap: 8 }}>
-              <span className="col-head" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.label}</span>
+              <span className="col-head" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><Tip term={t.label} text={t.tip}>{t.label}</Tip></span>
               <ArrowUpRight size={12} className="vital-arrow" />
             </span>
             <span className={t.text ? undefined : 'figure'} style={{ display: 'block', fontSize: '1.2rem', fontWeight: 500, marginTop: 10, color: t.tone || 'var(--color-text-primary)', whiteSpace: 'nowrap' }}>
@@ -328,19 +331,19 @@ export default function Dashboard() {
                     {formatSigned(Math.round(totals.totalGain || 0), compactIfLarge)}
                   </p>
                   <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: 4 }}>
-                    Total gain{totals.since && <> since {formatDate(totals.since)}</>}
+                    <Tip term="Total gain">Total gain</Tip>{totals.since && <> since {formatDate(totals.since)}</>}
                   </p>
                   {/* The total taken apart: what is still held, and what was booked on sales. */}
                   <div className="flex" style={{ gap: 22, marginTop: 12 }}>
                     <div>
-                      <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 3 }}>Unrealised</p>
+                      <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 3 }}><Tip term="Unrealised">Unrealised</Tip></p>
                       <p className="figure text-sm" style={{ color: pnlColor(totals.unrealisedPnl) }}>
                         {formatSigned(Math.round(totals.unrealisedPnl || 0), compactIfLarge)}
                         {totals.invested > 0 && <span className="text-xs" style={{ marginLeft: 6 }}>{formatPct(totals.unrealisedPnlPct, 1)}</span>}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 3 }}>Realised</p>
+                      <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 3 }}><Tip term="Realised">Realised</Tip></p>
                       <p className="figure text-sm" style={{ color: pnlColor(totals.realisedPnl) }}>
                         {formatSigned(Math.round(totals.realisedPnl || 0), compactIfLarge)}
                       </p>
@@ -348,7 +351,7 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 4 }} title="Change since yesterday">1D</p>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginBottom: 4 }}><Tip text="Portfolio’s change since yesterday’s close, net of today’s buys and sells.">1D</Tip></p>
                   <Delta value={Math.round(totals.dayChange || 0)} pct={totals.dayChangePct} compact stacked />
                 </div>
               </div>

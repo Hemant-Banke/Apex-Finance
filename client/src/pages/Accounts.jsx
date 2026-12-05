@@ -19,6 +19,7 @@ import { MastheadFigure } from '../components/ui/Masthead';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import { PageBar } from '../components/layout/TopBar';
 import { Plus } from 'lucide-react';
+import Tip from '../components/ui/Tip';
 import { useToast } from '../context/ToastContext';
 
 
@@ -161,7 +162,7 @@ export default function Accounts() {
             Centred, it reads as belonging to the whole masthead. */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', padding: '22px 24px 20px' }}>
           <div style={{ minWidth: 0 }}>
-            <p className="eyebrow" style={{ marginBottom: 12 }}>Net position</p>
+            <p className="eyebrow" style={{ marginBottom: 12 }}><Tip text="Everything in your accounts minus what you owe on debt accounts.">Net position</Tip></p>
             {/* In full rupees. This is the answer to "how much have I got", read
                 against bank apps that print every digit — the same reason the account
                 page prints its balance exactly. */}

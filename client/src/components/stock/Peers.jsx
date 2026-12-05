@@ -7,7 +7,16 @@ import ShowMore from '../ui/ShowMore';
 import { marketsAPI } from '../../lib/api';
 import { formatPct, pnlColor } from '../../lib/utils';
 import { stockPath, globalStockPath, companyMoney } from '../../lib/markets';
+import Tip from '../ui/Tip';
+
 import { useBackState } from '../../lib/backState';
+
+const PEER_TIPS = {
+  '1M': 'Share-price return over the last month.',
+  '1Y': 'Share-price return over the last year.',
+  Revenue: 'Revenue growth a year over the chosen window, from the company’s own filings.',
+  Profit: 'Net-profit growth a year over the chosen window. Blank when either end was a loss.',
+};
 
 /**
  * The company among its peers: size, valuation and share price from the page payload, and
@@ -149,7 +158,7 @@ export default function Peers({ peers, symbol, global, money, sectorMedianPe }) 
           <div style={{ ...rowGrid, padding: '0 12px 9px', borderBottom: '1px solid var(--color-border-subtle)' }}>
             <span className="col-head">#</span>
             <span className="col-head">Company</span>
-            {['Market cap', 'P/E', 'P/B', '', '1M', '1Y', '', 'Revenue', 'Profit'].map((h, i) => <span key={i} className="col-head" style={{ textAlign: 'right' }}>{h}</span>)}
+            {['Market cap', 'P/E', 'P/B', '', '1M', '1Y', '', 'Revenue', 'Profit'].map((h, i) => <span key={i} className="col-head" style={{ textAlign: 'right' }}>{h ? <Tip term={h} text={PEER_TIPS[h]}>{h}</Tip> : h}</span>)}
           </div>
           {/* This company is pinned on top, so it is always there to compare against; the rest fold. */}
           {self && <Row p={self} rank={rankOf.get(self.symbol)} g={g(self.symbol)} loading={loading} money={money} global={global} kind="self" />}

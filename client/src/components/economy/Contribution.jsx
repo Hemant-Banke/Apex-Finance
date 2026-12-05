@@ -1,3 +1,4 @@
+import Tip from '../ui/Tip';
 import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, ReferenceArea, Legend } from 'recharts';
 import ChartTooltip from '../charts/ChartTooltip';
 import BandCursor from '../charts/BandCursor';
@@ -44,7 +45,7 @@ export function ContributionTable({ rows, total, shareLabel = 'Share', growthLab
         <span className="col-head" />
         <span className="col-head" style={{ textAlign: 'right' }}>{shareLabel}</span>
         <span className="col-head" style={{ textAlign: 'right' }}>{growthLabel}</span>
-        <span className="col-head" style={{ textAlign: 'right' }}>Added to growth</span>
+        <span className="col-head" style={{ textAlign: 'right' }}><Tip text="Percentage points of total growth that came from this part: its share × its own growth. The rows sum to the total.">Added to growth</Tip></span>
       </div>
       {rows.map(r => (
         <div key={r.key} style={{ display: 'grid', gridTemplateColumns: COLS, gap: 12, alignItems: 'center', padding: '9px 0', borderBottom: '1px solid var(--color-border-subtle)' }}>

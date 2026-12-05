@@ -1800,3 +1800,32 @@ a.topbar-crumb:hover { color: var(--color-text-primary); }
 .story-row { display: grid; grid-template-columns: 180px minmax(0, 1fr) 220px; gap: 32px; padding: 16px 0; align-items: start; }
 .story-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 2px 0 0; cursor: pointer; color: var(--color-text-muted); transition: color .15s; }
 .story-link:hover { color: var(--color-text-primary); }
+
+/* ═══ METRIC TOOLTIPS (ui/Tip) ═══ */
+.tip-term {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  outline: none;
+}
+.tip-term:hover, .tip-term:focus-visible { text-decoration-color: currentColor; }
+.tip-panel {
+  max-width: 260px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--color-bg-popover);
+  border: 1px solid var(--color-border-hover);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans, inherit);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-transform: none;
+  z-index: 10001;
+  animation: tip-in 0.12s ease-out;
+}
+@keyframes tip-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
