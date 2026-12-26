@@ -703,14 +703,34 @@ select.input-field {
 .backlink:hover .backlink-arrow { transform: translateX(-2px); }
 .backlink:focus-visible { outline: 2px solid var(--color-accent-dim); outline-offset: 3px; border-radius: 4px; }
 
-/* Sell — the second stage of the two-stage reveal. The row brings the button up as a
-   soft tint; hovering the button itself fills it, so "there is an action here" and
-   "you are about to sell something" are visibly different states. Muted per the house
-   rule for tinted buttons rather than a saturated red fill. */
-.sell-button:hover,
-.sell-button:focus-visible {
-  background: color-mix(in srgb, var(--color-danger) 68%, #0B0D10) !important;
-  color: var(--color-text-primary) !important;
+/* An icon action on a list row (ui/RowAction). */
+.row-action {
+  display: flex;
+  flex-shrink: 0;
+  padding: 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+.row-action:hover,
+.row-action:focus-visible { color: var(--color-text-primary); }
+
+/* The 100% toggle beside the units field: raised and white when on. */
+.fill-all {
+  padding: 3px 8px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font: 600 0.6875rem/1 var(--font-mono);
+  color: var(--color-text-muted);
+  background: transparent;
+}
+.fill-all:hover { color: var(--color-text-primary); }
+.fill-all.active {
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ═══ DATA ROW ═══ */

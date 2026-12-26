@@ -145,6 +145,8 @@ export const transactionsAPI = {
   getAll: (params) => api.get('/transactions', { params }),
   // Same filter as getAll: daily in/out, categories, largest outflows, the prior window.
   getInsights: (params) => api.get('/transactions/insights', { params }),
+  // What one account held of a symbol on a date: { held, sellable, avgCost, accrued }.
+  getPosition: (params) => api.get('/transactions/position', { params }),
   create: (data) => api.post('/transactions', data),
   // Import path. One request, and one store pass server-side — sending rows singly
   // re-prices and re-aggregates every store per row.
@@ -163,7 +165,7 @@ export const dashboardAPI = {
   // and allocation by market value. This is what anything about PERFORMANCE reads.
   // `{ account }` scopes it to one account.
   getPortfolio:        (params) => api.get('/dashboard/portfolio', { params }),
-  // The raw book at cost. Only for callers that just need the instrument list.
+  // The raw book at cost, plus fully sold assets (`closed: true`). For callers that need the instrument list.
   getHoldings:         ()       => api.get('/dashboard/holdings'),
   // days omitted / 0 = the whole history
   getCalendar:         () => api.get('/dashboard/calendar'),

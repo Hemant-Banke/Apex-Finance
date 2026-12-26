@@ -633,7 +633,7 @@ export default function Transactions() {
                           {tx.account?.name}
                           {tx.type === 'transfer' && tx.toAccount?.name && ` → ${tx.toAccount.name}`}
                           {sort !== 'date' && ` · ${shortDate(String(tx.date).slice(0, 10), true)}`}
-                          {tx.assetSymbol && ` · ${formatCount(tx.units, 4)} units`}
+                          {tx.assetSymbol && tx.assetType !== 'epf_nps' && ` · ${formatCount(tx.units, 4)} units`}
                           {tx.notes && ` · ${tx.notes}`}
                         </>}
                         onEdit={setEditTx}

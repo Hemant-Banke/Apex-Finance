@@ -73,7 +73,7 @@
 - `layout/DesktopOnly.jsx` — Gates the app to wide, hover-capable screens.
 
 ### market
-- `market/MarketSearch.jsx` — Asset search (your holdings first, then market hits).
+- `market/MarketSearch.jsx` — Asset search (your holdings, then assets you fully sold, then market hits).
 - `market/AssetTransactionForm.jsx` — Buy/sell form for an asset (metals, FX, rates, recurrence).
 - `market/AssetIcon.jsx` — Company/asset logo with fallbacks.
 
@@ -103,7 +103,7 @@
 - `economy/LiquidityMoney.jsx` — Daily system liquidity (area, split at zero: teal surplus, amber deficit) with its 30-day average, beside M3 and currency growth.
 
 ### portfolio
-- `portfolio/HoldingsBook.jsx` — The holdings book on Analytics and an account's page: one line per position (size·gain bar, value, return, today), full numbers on click, optional hover Sell.
+- `portfolio/HoldingsBook.jsx` — The holdings book on Analytics and an account's page: one line per position (size·gain bar, value, return, today), full numbers on click, optional hover Change.
 - `portfolio/HoldingLink.jsx` — A holding's name linked to its company/asset page (plain text if self-priced); passes router state `from` so the page's back link returns to the origin.
 - `portfolio/AllocationBar.jsx` — Allocation as a stacked bar (`showValue={false}` when slices are not money; `legend`, `active`/`onActive` for linked hover, per-item `color`; exports `OTHER_TONE`/`CASH_TONE`).
 - `portfolio/PortfolioProfile.jsx` — Portfolio style verdict on a risk scale, portfolio figures (growth share, yield, in profit, liquid, holding age), asset-class / market-cap / sector bars; clicking a slice opens the holdings counted in it and why. Exports `Figure`.
@@ -111,8 +111,7 @@
 - `portfolio/CalendarPerformance.jsx` — Calendar view on Analytics: Investments (time-weighted return / ₹ gain) or Cashflow (net / saved %) by day (12 mini-month calendars + weekday averages), month (year × month heatmap table with a seasonality row) or year; best/worst, up share, average/median, swing, streaks, deepest fall.
 - `portfolio/ContributionBreakdown.jsx` — Per-holding contribution to return over a window (`account` scopes it, `bare` drops the card).
 - `portfolio/PerformancePanel.jsx` — An account's performance: total gain, unrealised, realised, XIRR, last session, invested, then its contribution table.
-- `portfolio/SellButton.jsx` — The shared sell affordance on holding rows.
-- `portfolio/SellHoldingModal.jsx` — Dialog to sell an owned position.
+- `portfolio/ChangeHoldingModal.jsx` — Dialog to buy more of, or sell, an owned position.
 - `portfolio/PositionCard.jsx` — "Your position" card for the stock and asset pages: takes portfolio holdings whole; market value · return (realised beneath) · today · quantity (avg vs now) as one ruled row, then the cost-vs-worth `GainBar` (exported from HoldingsBook) and a held-since / accounts line.
 
 ### stock
@@ -145,6 +144,7 @@
 - `ui/Delta.jsx` — Signed change chip with arrow (`invert` for spending).
 - `ui/DivergingBar.jsx` — Signed bar from a shared zero.
 - `ui/Tip.jsx` — THE metric explainer: a dotted-underlined label that shows a short definition on hover/focus (Radix tooltip, popover surface). `text` wins, else `term` (or a string child) is looked up in `lib/glossary`. `MastheadFigure`, `Stat` and the figure/column helpers on every page use it.
+- `ui/RowAction.jsx` — The hover icon action on a list row (transaction edit/delete, a holding's Change).
 - `ui/SegmentedControl.jsx` — THE selector (pill track; pills fill the track edge to edge, no inner padding): every window/range/view/filter/tab and form choice. `size` sm/md/lg, `block`, `ringless` (no track border or tone ring), `solid` (active toned pill filled, light text — the Buy/Sell switch), options take `icon`/`hint`/`tone`/`count`, `children` for extra pills.
 - `ui/StepSlider.jsx` — Slider over a few ordered stops on a coloured gradient track (`stops: [{key,label,color,icon?,detached?}]`), lit up to the chosen stop; labels are clickable, keyboard/drag via a hidden range input. A leading `detached` stop (with an `icon`) sits off the scale, joined by a dotted line — an option that is not a point on it (the goal form's "Apex picks"). For SCALES (priority, risk) — unordered choices stay on `SegmentedControl`.
 - `ui/Switch.jsx` — On/off switch with label and optional sub-line, the whole row the control (white knob when on). Used by the sidebar's Live prices and the goal form's use-existing-money.
@@ -310,7 +310,7 @@
 #### Routes (`server/routes/`)
 - `auth.js` — Register, login, OAuth, me.
 - `accounts.js` — Account CRUD, balance, holdings, daily series, `/:id/cashflow`.
-- `transactions.js` — Transaction CRUD, bulk; list + `/insights` via transactionQueryService.
+- `transactions.js` — Transaction CRUD, bulk; `/position` (units held on a date, via portfolioService.positionOn); list + `/insights` via transactionQueryService.
 - `subscriptions.js` — Subscription list/create/pause/delete.
 - `goals.js` — Goal list/create/update/delete (`/api/goals`).
 - `dashboard.js` — Thin: summary, portfolio, holdings, contribution, calendar, income-expense, money-flow, categories, spending-profile.

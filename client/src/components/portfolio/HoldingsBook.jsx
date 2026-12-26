@@ -1,7 +1,7 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Pencil } from 'lucide-react';
 import AssetIcon from '../market/AssetIcon';
 import HoldingLink from './HoldingLink';
-import SellButton from './SellButton';
+import RowAction from '../ui/RowAction';
 import Delta from '../ui/Delta';
 import ShowMore from '../ui/ShowMore';
 import {
@@ -11,7 +11,7 @@ import { assetTypeLabel, isSelfPricedHolding } from '../../lib/constants';
 import Tip from '../ui/Tip';
 import { useBackState } from '../../lib/backState';
 
-const gridOf = (sell) => `minmax(0, 1.5fr) minmax(110px, 1.5fr) 104px 92px 74px ${sell ? '86px' : '18px'}`;
+const gridOf = (action) => `minmax(0, 1.5fr) minmax(110px, 1.5fr) 104px 92px 74px ${action ? '44px' : '18px'}`;
 // `key: null` is a label only: the bar is drawn from value, which Value already sorts.
 const COLS = [
   { key: 'name',             label: 'Holding' },
@@ -55,10 +55,10 @@ function Stat({ label, children, color, sub, plain = false }) {
 /**
  * The holdings book, marked to market — shared by Analytics and an account's page.
  * One quiet line per position (size and gain drawn, value, return, today); the full
- * numbers open beneath a row on click. `onSell` adds the hover Sell action; `accountNames`
+ * numbers open beneath a row on click. `onChangeHolding` adds the hover Change action; `accountNames`
  * (id → name) names where a position is held when it spans accounts.
  */
-export default function HoldingsBook({ holdings = [], onSell, accountNames, initial = 8 }) {
+export default function HoldingsBook({ holdings = [], onChangeHolding, accountNames, initial = 8 }) {
   const [sort, setSort] = useBackState('holdings.sort', { key: 'value', dir: -1 });
   const [open, setOpen] = useBackState('holdings.open', null);
   if (!holdings.length) return null;
@@ -69,7 +69,7 @@ export default function HoldingsBook({ holdings = [], onSell, accountNames, init
     return sort.dir * ((av ?? 0) - (bv ?? 0));
   });
   const scale = Math.max(...holdings.map(h => Math.max(Math.abs(h.value), Math.abs(h.invested))));
-  const grid = gridOf(!!onSell);
+  const grid = gridOf(!!onChangeHolding);
   const toggleSort = (key) => setSort(s => ({ key, dir: s.key === key ? -s.dir : key === 'name' ? 1 : -1 }));
 
   return (
@@ -140,9 +140,9 @@ export default function HoldingsBook({ holdings = [], onSell, accountNames, init
                 </div>
 
                 <div className="flex items-center justify-end" style={{ gap: 8 }}>
-                  {onSell && (
+                  {onChangeHolding && (
                     <span onClick={e => e.stopPropagation()} style={{ display: 'inline-flex' }}>
-                      <SellButton onClick={() => onSell(h)} title={`Sell ${h.name}`} />
+                      <RowAction icon={Pencil} onClick={() => onChangeHolding(h)} title="Change" label={`Change ${h.name}`} />
                     </span>
                   )}
                   <ChevronDown size={14} style={{

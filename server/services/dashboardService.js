@@ -142,7 +142,11 @@ async function getSummary(userId, { live = false } = {}) {
 
 /** The raw book at COST, merged across accounts with its valuation metadata (first non-null wins). */
 async function getHoldingsAtCost(userId) {
-  const holdingsDocs = await AccountHoldings.find({ user: userId }).select('holdings').lean();
+  const [holdingsDocs, trades] = await Promise.all([
+    AccountHoldings.find({ user: userId }).select('holdings').lean(),
+    Transaction.find({ user: userId, type: { $in: ['buy', 'sell'] } })
+      .select('assetSymbol assetName assetType purity rate currency date').sort({ date: 1 }).lean(),
+  ]);
   const merged = {};
   holdingsDocs.forEach(doc => (doc.holdings || []).forEach(h => {
     const sym = h.assetSymbol;
@@ -158,9 +162,22 @@ async function getHoldingsAtCost(userId) {
     merged[sym].currency ??= h.currency ?? null;
   }));
   Object.values(merged).forEach(h => {
-    h.avgPricePerUnit = h.units > 0 ? h.totalInvested / h.units : 0;
+    h.avgPricePerUnit = h.units ? h.totalInvested / h.units : 0;
   });
-  return holdingsToArray(Object.values(merged)).filter(h => h.totalInvested > 0);
+
+  // Traded but no longer held anywhere: each fact from the latest trade that carries it.
+  const closed = {};
+  for (const t of trades) {
+    const sym = t.assetSymbol;
+    if (!sym || merged[sym]) continue;
+    const h = (closed[sym] ??= { assetSymbol: sym });
+    for (const k of ['assetName', 'assetType', 'purity', 'rate', 'currency']) h[k] = t[k] ?? h[k];
+    h.lastTransactionDate = t.date;
+  }
+  return [
+    ...holdingsToArray(Object.values(merged)),
+    ...holdingsToArray(Object.values(closed)).map(h => ({ ...h, closed: true })),
+  ];
 }
 
 /** Monthly income / expense / net with EVERY month present, so an empty month plots as zero. */

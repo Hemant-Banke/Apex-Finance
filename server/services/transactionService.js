@@ -27,10 +27,11 @@ const { ASSET_TRANSACTION_TYPES } = require('../utils/constants');
  */
 async function applyAssetPricing(data) {
   if (!ASSET_TRANSACTION_TYPES.includes(data.type)) return data;
-  if (!data.units || !data.pricePerUnit) return data;
+  const units = parseFloat(data.units);
+  const price = parseFloat(data.pricePerUnit);
+  // A price of 0 is a real one (bonus shares, a gift, a write-off); a missing price is not.
+  if (!units || Number.isNaN(price)) return data;
 
-  const units    = parseFloat(data.units);
-  const price    = parseFloat(data.pricePerUnit);
   const currency = normalizeCurrency(data.currency);
 
   if (!currency) {

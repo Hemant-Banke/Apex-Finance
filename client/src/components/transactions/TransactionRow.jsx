@@ -1,4 +1,5 @@
 import { Pencil, X } from 'lucide-react';
+import RowAction from '../ui/RowAction';
 import { formatCurrency, getTransactionColor, getTransactionSign, getTransactionName } from '../../lib/utils';
 import { useCategoryNames } from '../../lib/categoryNames';
 
@@ -33,14 +34,6 @@ export default function TransactionRow({ tx, subtitle, incoming, onEdit, onDelet
   // slot measures exactly the same as a filled one.
   const SLOT = { width: 21, height: 21, display: 'block' };
 
-  const actionStyle = {
-    color: 'var(--color-text-muted)',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    padding: 4,
-  };
-
   return (
     <div
       className="data-row group"
@@ -72,16 +65,10 @@ export default function TransactionRow({ tx, subtitle, incoming, onEdit, onDelet
       {(onEdit || onDelete || reserveActions) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 8, flexShrink: 0 }}>
           {onEdit
-            ? <button onClick={() => onEdit(tx)} title="Edit" aria-label="Edit transaction"
-                className="opacity-0 group-hover:opacity-100 transition-opacity" style={actionStyle}>
-                <Pencil size={13} />
-              </button>
+            ? <RowAction icon={Pencil} onClick={() => onEdit(tx)} title="Edit" label="Edit transaction" />
             : <span style={SLOT} aria-hidden />}
           {onDelete
-            ? <button onClick={() => onDelete(tx)} title="Delete" aria-label="Delete transaction"
-                className="opacity-0 group-hover:opacity-100 transition-opacity" style={actionStyle}>
-                <X size={13} />
-              </button>
+            ? <RowAction icon={X} onClick={() => onDelete(tx)} title="Delete" label="Delete transaction" />
             : <span style={SLOT} aria-hidden />}
         </div>
       )}

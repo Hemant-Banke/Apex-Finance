@@ -14,7 +14,7 @@ import AllocationPanel from '../components/portfolio/AllocationPanel';
 import PerformancePanel from '../components/portfolio/PerformancePanel';
 import CashflowPanel from '../components/cashflow/CashflowPanel';
 import AccountEmpty from '../components/accounts/AccountEmpty';
-import SellHoldingModal from '../components/portfolio/SellHoldingModal';
+import ChangeHoldingModal from '../components/portfolio/ChangeHoldingModal';
 import PriceGrapher from '../components/charts/PriceGrapher';
 import ImportModal from '../components/import/ImportModal';
 import Button from '../components/ui/Button';
@@ -114,8 +114,8 @@ export default function AccountDetail() {
   const [assetModal, setAssetModal]         = useState(false);
   const [selectedSecurity, setSelectedSecurity] = useState(null);
   const [importOpen, setImportOpen]         = useState(false);
-  // Sell-a-holding modal — the holding itself is the open flag.
-  const [sellHolding, setSellHolding]       = useState(null);
+  // Change-a-holding modal — the holding itself is the open flag.
+  const [changeHolding, setChangeHolding]       = useState(null);
   const [book, setBook]                     = useState(null);
   const [profile, setProfile]               = useState(null);
   const [perf, setPerf]                     = useState(null);
@@ -440,7 +440,7 @@ export default function AccountDetail() {
               }
             />
           </div>
-          <HoldingsBook holdings={holdingsBook} onSell={setSellHolding} initial={6} />
+          <HoldingsBook holdings={holdingsBook} onChangeHolding={setChangeHolding} initial={6} />
         </Card>
       )}
 
@@ -628,13 +628,13 @@ export default function AccountDetail() {
         onSuccess={() => { setImportOpen(false); load(); setChartKey(k => k + 1); }}
       />
 
-      {/* Sell a holding — this account is the only place it can be sold from here */}
-      <SellHoldingModal
-        holding={sellHolding}
+      {/* Buy more of, or sell, a holding */}
+      <ChangeHoldingModal
+        holding={changeHolding}
         accounts={[account, ...allAccounts]}
         defaultAccountId={id}
-        onClose={() => setSellHolding(null)}
-        onSuccess={() => { setSellHolding(null); load(); setChartKey(k => k + 1); }}
+        onClose={() => setChangeHolding(null)}
+        onSuccess={() => { setChangeHolding(null); load(); setChartKey(k => k + 1); }}
       />
 
       {/* Add Asset Modal — MarketSearch → AssetTransactionForm */}
@@ -649,7 +649,8 @@ export default function AccountDetail() {
           // confirms itself before a figure is typed. Across ALL accounts, and it says
           // so — this dialog can file the trade against any of them.
           ? (selectedSecurity.owned
-              ? <span><span className="figure">{+Number(selectedSecurity.qty || 0).toFixed(4)}</span> held across your accounts
+              ? <span>{selectedSecurity.closed ? 'Previously held'
+                  : <><span className="figure">{+Number(selectedSecurity.qty || 0).toFixed(4)}</span> held across your accounts</>}
                   {!selectedSecurity.isManual && <> · <AssetTicker symbol={selectedSecurity.symbol} exchange={selectedSecurity.exchange} /></>}
                 </span>
               : selectedSecurity.isManual ? undefined : <AssetTicker symbol={selectedSecurity.symbol} exchange={selectedSecurity.exchange} />)

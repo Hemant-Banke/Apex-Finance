@@ -60,7 +60,8 @@ router.get('/calendar', asyncHandler(async (req, res) => {
   res.json(await getCalendar(req.user._id, { live: req.query.fetchLatestBal === 'true' }));
 }));
 
-// @route   GET /api/dashboard/holdings — the raw book at COST; `/portfolio` is the marked one.
+// @route   GET /api/dashboard/holdings — the raw book at COST (shorts included), then
+// assets fully sold, flagged `closed`. `/portfolio` is the marked one.
 router.get('/holdings', asyncHandler(async (req, res) => {
   res.json(await dash.getHoldingsAtCost(req.user._id));
 }));

@@ -3,7 +3,7 @@ import { marketAPI, dashboardAPI } from '../../lib/api';
 import { Search, Loader2, X } from 'lucide-react';
 import AssetIcon from './AssetIcon';
 import Popover from '../ui/Popover';
-import { formatNativeCurrency, formatCount } from '../../lib/utils';
+import { formatNativeCurrency, formatCount, formatDate } from '../../lib/utils';
 import { isSelfPricedHolding } from '../../lib/constants';
 
 // ── Popular securities shown before user types ──────────────────────────────
@@ -113,6 +113,7 @@ const ownedToSecurity = (h) => ({
   purity:   h.purity || '',
   rate:     h.rate,
   owned:    true,
+  closed:   !!h.closed,
   qty:      h.qty,
   isManual: isSelfPricedHolding(h),
 });
@@ -130,6 +131,9 @@ const ownedToSecurity = (h) => ({
  */
 // Grouped and trimmed ("11,833.94 units"); fractional crypto keeps four places.
 const qtyLabel = (n) => `${formatCount(n, Math.abs(n) < 10 ? 4 : 2)} units`;
+const heldLabel = (h) => h.closed
+  ? `Last traded ${formatDate(h.lastTransactionDate)}`
+  : `${qtyLabel(h.qty)}${h.qty < 0 ? ' · short' : ''}`;
 
 function matchOwned(holdings, q) {
   const toks = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -157,6 +161,36 @@ function SecurityChip({ s, onPick, sub }) {
         <span className="search-chip-name">{s.name}</span>
         <span className="figure" style={{ fontSize: '0.6875rem', color: 'var(--color-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub || short}</span>
       </span>
+    </button>
+  );
+}
+
+// One asset from the user's own book, held or fully sold.
+function OwnedRow({ h, onPick }) {
+  return (
+    <button type="button" onMouseDown={() => onPick(ownedToSecurity(h))}
+      style={{
+        width: '100%', display: 'flex', alignItems: 'center', gap: 12,
+        padding: '9px 10px', border: 'none', cursor: 'pointer',
+        textAlign: 'left', borderRadius: 'var(--radius-sm)',
+      }}
+      className="search-row">
+      <AssetIcon symbol={h.symbol} name={h.name} type={h.type} size={34} />
+      <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2 }}>
+        <span style={{
+          fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-primary)',
+          minWidth: 0, lineHeight: 1.35,
+          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
+          overflow: 'hidden', overflowWrap: 'anywhere',
+        }}>{h.name}</span>
+        {/* What you hold, not what it is worth: this is the "add more to it"
+            path, and the quantity is what tells you it is the right one. */}
+        <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
+          <span className="figure">{heldLabel(h)}</span>
+          {!isSelfPricedHolding(h) && <> · <span className="figure">{h.symbol}</span></>}
+        </span>
+      </div>
+      <span style={{ flexShrink: 0, marginTop: 2 }}><TypeBadge type={h.type} /></span>
     </button>
   );
 }
@@ -242,8 +276,9 @@ export default function MarketSearch({
     dashboardAPI.getHoldings()
       .then(r => {
         if (cancelled) return;
-        // Biggest position first, so the board opens on what you actually own most of.
-        setOwned([...(r.data || [])].sort((a, b) => (b.totalInvested || 0) - (a.totalInvested || 0)));
+        // Biggest position first; fully sold assets by their latest trade.
+        setOwned([...(r.data || [])].sort((a, b) => Math.abs(b.totalInvested || 0) - Math.abs(a.totalInvested || 0)
+          || new Date(b.lastTransactionDate || 0) - new Date(a.lastTransactionDate || 0)));
       })
       .catch(() => {});
     return () => { cancelled = true; };
@@ -277,10 +312,12 @@ export default function MarketSearch({
   // nested component, so it doesn't remount on every keystroke.
   const renderResults = () => {
     const manualMatches = filter ? [] : matchManual(query);
-    const ownedMatches  = matchOwned(owned, query).filter(h => keep(ownedToSecurity(h)));
+    const bookMatches   = matchOwned(owned, query).filter(h => keep(ownedToSecurity(h)));
+    const ownedMatches  = bookMatches.filter(h => !h.closed);
+    const closedMatches = bookMatches.filter(h => h.closed);
     // A symbol you own that the market also lists is ONE instrument, and the owned row
     // is the one that knows what you hold — so the market's copy of it goes.
-    const ownedSymbols  = new Set(ownedMatches.map(h => h.symbol));
+    const ownedSymbols  = new Set(bookMatches.map(h => h.symbol));
     // In browse mode the board's own entries answer first — Yahoo has no "domestic gold
     // per gram", and its index hits come back named in capitals ("NIFTY 50").
     const boardMatches  = browse ? matchBrowse(query).filter(keep) : [];
@@ -290,7 +327,7 @@ export default function MarketSearch({
       ...results.filter(r => !ownedSymbols.has(r.symbol) && !boardSymbols.has(r.symbol) && keep(r)),
     ];
 
-    const nothing = marketResults.length === 0 && manualMatches.length === 0 && ownedMatches.length === 0;
+    const nothing = marketResults.length === 0 && manualMatches.length === 0 && bookMatches.length === 0;
     if (error && nothing) {
       return <div style={{ padding: '16px 20px', color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>{error}</div>;
     }
@@ -309,35 +346,19 @@ export default function MarketSearch({
           <>
             <GroupHeader label="In your portfolio" count={ownedMatches.length} />
             {ownedMatches.map(h => (
-              <button key={`own-${h.symbol}`} onMouseDown={() => select(ownedToSecurity(h))}
-                style={{
-                  width: '100%', display: 'flex', alignItems: 'center', gap: 12,
-                  padding: '9px 10px', border: 'none', cursor: 'pointer',
-                  textAlign: 'left', borderRadius: 'var(--radius-sm)',
-                }}
-                className="search-row">
-                <AssetIcon symbol={h.symbol} name={h.name} type={h.type} size={34} />
-                <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2 }}>
-                  <span style={{
-                    fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-primary)',
-                    minWidth: 0, lineHeight: 1.35,
-                    display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden', overflowWrap: 'anywhere',
-                  }}>{h.name}</span>
-                  {/* What you hold, not what it is worth: this is the "add more to it"
-                      path, and the quantity is what tells you it is the right one. */}
-                  <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-                    <span className="figure">{qtyLabel(h.qty)}</span>
-                    {!isSelfPricedHolding(h) && <> · <span className="figure">{h.symbol}</span></>}
-                  </span>
-                </div>
-                <span style={{ flexShrink: 0, marginTop: 2 }}><TypeBadge type={h.type} /></span>
-              </button>
+              <OwnedRow key={`own-${h.symbol}`} h={h} onPick={select} />
             ))}
           </>
         )}
 
-        {ownedMatches.length > 0 && shown.length > 0 && <GroupHeader label="Markets" count={shown.length} />}
+        {closedMatches.length > 0 && (
+          <>
+            <GroupHeader label="Previously held" count={closedMatches.length} />
+            {closedMatches.map(h => <OwnedRow key={`own-${h.symbol}`} h={h} onPick={select} />)}
+          </>
+        )}
+
+        {bookMatches.length > 0 && shown.length > 0 && <GroupHeader label="Markets" count={shown.length} />}
         {shown.map(r => (
           <button key={r.symbol} onMouseDown={() => select(r)}
             style={{
@@ -407,7 +428,9 @@ export default function MarketSearch({
   };
 
   // The pre-typing board, through the same filter as the results.
-  const ownedBoard = owned.filter(h => keep(ownedToSecurity(h)));
+  const bookBoard   = owned.filter(h => keep(ownedToSecurity(h)));
+  const ownedBoard  = bookBoard.filter(h => !h.closed);
+  const closedBoard = bookBoard.filter(h => h.closed);
   const popularBoard = Object.entries(browse ? { ...BROWSE, ...POPULAR } : POPULAR)
     .map(([category, items]) => [category, items.filter(keep)])
     .filter(([, items]) => items.length);
@@ -422,7 +445,18 @@ export default function MarketSearch({
           <GroupHeader label="Your holdings" count={ownedBoard.length > 8 ? `8 of ${ownedBoard.length}` : undefined} />
           <div className="search-board">
             {ownedBoard.slice(0, 8).map(h => (
-              <SecurityChip key={`own-${h.symbol}`} s={ownedToSecurity(h)} onPick={select} sub={qtyLabel(h.qty)} />
+              <SecurityChip key={`own-${h.symbol}`} s={ownedToSecurity(h)} onPick={select} sub={heldLabel(h)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {closedBoard.length > 0 && (
+        <section>
+          <GroupHeader label="Previously held" count={closedBoard.length > 4 ? `4 of ${closedBoard.length}` : undefined} />
+          <div className="search-board">
+            {closedBoard.slice(0, 4).map(h => (
+              <SecurityChip key={`own-${h.symbol}`} s={ownedToSecurity(h)} onPick={select} sub={heldLabel(h)} />
             ))}
           </div>
         </section>

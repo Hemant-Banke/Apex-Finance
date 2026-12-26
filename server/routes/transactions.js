@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Transaction = require('../models/Transaction');
 const Account = require('../models/Account');
 
@@ -12,6 +13,7 @@ const { getAccountCashBalance } = require('../services/accountBalance');
 const txService                 = require('../services/transactionService');
 const categoryProfile           = require('../services/categoryProfileService');
 const txQuery                   = require('../services/transactionQueryService');
+const { positionOn }            = require('../services/portfolioService');
 
 /**
  * Record saved (user-confirmed) transactions into the user's category profile.
@@ -98,6 +100,18 @@ router.get('/', asyncHandler(async (req, res) => {
 // GET /api/transactions/insights — daily flows, categories, largest and the prior window, same filter.
 router.get('/insights', asyncHandler(async (req, res) => {
   res.json(await txQuery.getInsights(req.user._id, req.query));
+}));
+
+// GET /api/transactions/position?account&symbol&date[&exclude] — units held on that date.
+// `exclude` leaves out the transaction being edited.
+router.get('/position', asyncHandler(async (req, res) => {
+  const { account, symbol, date, exclude } = req.query;
+  const isId = (v) => mongoose.Types.ObjectId.isValid(v);
+  if (!isId(account) || (exclude && !isId(exclude))) throw badRequest('Invalid id');
+  if (typeof symbol !== 'string' || !symbol.trim()) throw badRequest('Symbol is required');
+  const dayMs = midnight(date);
+  if (!Number.isFinite(dayMs)) throw badRequest('Invalid date');
+  res.json(await positionOn(req.user._id, { account, symbol: symbol.trim().toUpperCase(), dayMs, exclude }));
 }));
 
 // POST /api/transactions

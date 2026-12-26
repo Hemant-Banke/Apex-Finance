@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { numericOnly } from '../../lib/numericInput';
 import { marketAPI, transactionsAPI, subscriptionsAPI } from '../../lib/api';
-import { formatCurrency, formatSigned, pnlColor, todayStr } from '../../lib/utils';
-import { ASSET_TYPES, PURITY_OPTIONS, isPurityAsset, isRateAsset, rateLabel, isManualSymbol } from '../../lib/constants';
+import { formatCurrency, formatCount, formatDate, formatSigned, pnlColor, todayStr } from '../../lib/utils';
+import { ASSET_TYPES, PURITY_OPTIONS, isPurityAsset, isRateAsset, rateLabel, isManualSymbol, isSelfPricedHolding } from '../../lib/constants';
 import DatePicker from '../forms/DatePicker';
 import TypePicker from '../forms/TypePicker';
 import SegmentedControl from '../ui/SegmentedControl';
@@ -12,27 +12,13 @@ import { emptyRecurrence } from '../../lib/recurrence';
 import { ArrowRight, RotateCcw, Check, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 
 /**
- * AssetTransactionForm
- *
- * Create mode:  pass security + accounts + defaultAccountId + onBack + onSuccess
- * Edit mode:    pass transaction + accounts + onSuccess  (security derived from tx)
- * Sell mode:    pass holding  + accounts + onSuccess     (security derived from the holding)
- *
- * `holding` is a position the user already owns — `{ symbol, name, type, qty,
- * avgCostPerUnit, currency, purity, rate, positions }`. It turns the form from "record
- * a trade in some instrument" into "sell what you have": the side starts on Sell, the
- * quantity the account actually holds is shown and one-click fillable, and the gain the
- * sale would book is worked out against the average cost before anything is saved.
- * Selling used to mean searching the market for an instrument already on your own books
- * and typing a quantity you had to remember.
- *
- * `positions` is the per-account split (a symbol can sit in two brokers). The available
- * quantity follows the account picker, because a sale draws from ONE account.
+ * Buy/sell form. Pass one of: `security` (a market pick), `holding` (a position already owned)
+ * or `transaction` (edit mode).
  */
 export default function AssetTransactionForm({
   security: securityProp,
   transaction,          // present in edit mode
-  holding,              // present in sell-from-holdings mode
+  holding,              // present when changing a position already owned
   accounts = [],
   defaultAccountId,
   onSuccess
@@ -40,7 +26,7 @@ export default function AssetTransactionForm({
   const isEdit = !!transaction;
 
   // Derive the security from whatever identifies the instrument in this mode: the
-  // transaction being edited, the holding being sold, or an explicit market pick.
+  // transaction being edited, the holding being changed, or an explicit market pick.
   const security = isEdit
     ? {
         symbol:   transaction.assetSymbol,
@@ -54,7 +40,8 @@ export default function AssetTransactionForm({
         name:     holding.name || holding.symbol,
         type:     holding.type || 'other',
         currency: holding.currency || '',
-        isManual: isManualSymbol(holding.symbol)
+        owned:    true,
+        isManual: isSelfPricedHolding(holding)
       }
     : securityProp;
 
@@ -72,20 +59,19 @@ export default function AssetTransactionForm({
     ? (transaction.account?._id || transaction.account || '')
     : '';
 
-  // Opening a position you already own means selling it — that is the only reason to
-  // start from a holding rather than from the market search.
-  const initialType = isEdit ? transaction.type : (holding ? 'sell' : 'buy');
+  const initialType = isEdit ? transaction.type : 'buy';
 
   const [txType,       setTxType]       = useState(initialType);
   // Whether the trade settles against the account's cash balance.
   // Default: buy → false (asset tracked independently), sell → true (proceeds land in cash).
-  // Derived from the OPENING side, not hardcoded false, or a sell would open with the
-  // proceeds silently going nowhere.
   const [usesCashBalance, setUsesCashBalance] = useState(
     isEdit ? !!transaction.usesCashBalance : initialType === 'sell'
   );
   const [date,         setDate]         = useState(isEdit ? transaction.date?.split?.('T')[0] ?? todayStr() : todayStr());
-  const [units,        setUnits]        = useState(isEdit ? String(transaction.units ?? '') : '');
+  const [typedUnits,   setTypedUnits]   = useState(!isEdit ? ''
+    : String((transaction.assetType === 'epf_nps' ? transaction.amount : transaction.units) ?? ''));
+  const [sellAll,      setSellAll]      = useState(false);  // 100%: units follow the date and account
+  const [positionRes,  setPositionRes]  = useState(null);
   const [price,        setPrice]        = useState(isEdit ? String(transaction.pricePerUnit ?? '') : '');
   const [priceSource,  setPriceSource]  = useState(isEdit ? 'manual' : '');
   const [priceLoading, setPriceLoading] = useState(false);
@@ -154,6 +140,37 @@ export default function AssetTransactionForm({
   /** The quantity field is really an amount field. */
   const enterAmount = isBalanceAsset || amountMode;
 
+  // What the chosen account held on the chosen date, without the transaction being edited.
+  const isNewAsset  = isManual && !isEdit && !isOwned;
+  const positionKey = !isNewAsset && security?.symbol && accountId && date
+    ? [accountId, security.symbol, date].join('|') : null;
+  const excludeId   = transaction?._id;
+  useEffect(() => {
+    if (!positionKey) return;
+    let cancelled = false;
+    const [account, symbol, on] = positionKey.split('|');
+    transactionsAPI.getPosition({ account, symbol, date: on, exclude: excludeId })
+      .then(r => { if (!cancelled) setPositionRes({ key: positionKey, ...r.data }); })
+      .catch(() => { if (!cancelled) setPositionRes({ key: positionKey }); });
+    return () => { cancelled = true; };
+  }, [positionKey, excludeId]);
+  // A reply for another date or account is never shown as this one's.
+  const positionLoading = !!positionKey && positionRes?.key !== positionKey;
+  const position = !positionLoading && positionRes?.held != null ? positionRes : null;
+  const sellable = position?.sellable ?? 0;
+
+  // A withdrawal from a balance asset releases units at their accrued value, so interest leaves with it.
+  const isWithdrawal = isBalanceAsset && txType === 'sell' && !recur.recurring;
+  const accruedUnit  = isWithdrawal && position?.held > 0 ? (position.accrued ?? position.avgCost * position.held) / position.held : null;
+  const balance      = accruedUnit ? accruedUnit * sellable : null;
+
+  const canSellAll = txType === 'sell' && sellable > 0 && (isBalanceAsset ? isWithdrawal && balance > 0 : !amountMode);
+  const allOn = sellAll && txType === 'sell' && (isBalanceAsset ? isWithdrawal : !amountMode);
+  // The figure in the field: rupees for a balance asset, units otherwise.
+  const units = !allOn ? typedUnits
+    : !canSellAll ? ''
+    : isBalanceAsset ? balance.toFixed(2) : String(+sellable.toFixed(10));
+
   // A balance asset has no price — its "unit" is one rupee.
   useEffect(() => {
     if (isBalanceAsset) setPrice('1');
@@ -171,21 +188,20 @@ export default function AssetTransactionForm({
 
   const submitTone  = txType === 'buy' ? 'var(--color-success)' : 'var(--color-danger)';
 
-  // ── What this account actually holds ──────────────────────────────────────
-  // A sale draws from ONE account, so the quantity on offer follows the account
-  // picker rather than the merged book: "you hold 30" is a lie if 12 of them sit
-  // in another broker.
-  const position = holding?.positions?.find(p => p.account === accountId) || null;
-  const heldQty  = position ? position.qty : (holding?.positions ? 0 : holding?.qty ?? null);
-  const heldAvg  = position?.avgCostPerUnit ?? holding?.avgCostPerUnit ?? null;
-  const showHeld = holding != null && heldQty != null && !enterAmount;
+  const heldQty  = position?.held ?? null;
+  const heldAvg  = position?.avgCost ?? null;
+  const showHeld = heldQty != null && !enterAmount;
+  const heldWhen = date === todayStr() ? 'held' : `held on ${formatDate(date)}`;
 
   const unitsNum = parseFloat(units);
-  // Selling more than you hold is legal — it opens a short, which this app models
-  // symmetrically — so this warns rather than blocks.
-  const oversell = showHeld && txType === 'sell' && unitsNum > 0 && heldQty > 0 && unitsNum > heldQty + 1e-9;
 
-  // What the sale would BOOK, against the average cost as it stands. The price field is
+  // What a balance asset books. Taking the whole balance or more closes it, whatever was paid out.
+  const closesBalance = balance > 0 && unitsNum >= balance - 0.01;
+  const balanceUnits  = closesBalance ? sellable : accruedUnit ? unitsNum / accruedUnit : unitsNum;
+  // Legal (it opens a short), so this warns rather than blocks.
+  const oversell = showHeld && txType === 'sell' && heldQty > 0 && unitsNum > sellable + 1e-9;
+
+  // What the sale would BOOK, against the average cost on that date. The price field is
   // native for a foreign asset while the cost basis is INR, so compare in INR or a $185
   // sale reads as a catastrophic loss against a ₹16,000 average.
   const unitPriceInr = price === '' ? null : (isForeign ? (fxRate ? parseFloat(price) * fxRate : null) : parseFloat(price));
@@ -247,6 +263,7 @@ export default function AssetTransactionForm({
     e.preventDefault();
     setError('');
     if (!accountId) { setError('Select an account'); return; }
+    if (isWithdrawal && positionLoading) { setError('Still working out the balance on this date'); return; }
     if (enterAmount) {
       if (!units) { setError(amountMode ? 'Enter the amount to invest each time' : 'Enter an amount'); return; }
     } else if (!units || !price) {
@@ -269,10 +286,9 @@ export default function AssetTransactionForm({
     try {
       const data = {
         type:            txType,
-        // A balance asset carries its rupee figure as the units, at ₹1 apiece — so
-        // `amount = units × price` still comes out as the amount contributed.
-        units:           parseFloat(units),
-        pricePerUnit:    isBalanceAsset ? 1 : parseFloat(price),
+        // A contribution books its rupees as units at ₹1; a withdrawal, units at their accrued value.
+        units:           isBalanceAsset ? balanceUnits : unitsNum,
+        pricePerUnit:    isBalanceAsset ? unitsNum / balanceUnits : parseFloat(price),
         assetSymbol:     sym,
         assetName:       name,
         assetType:       effectiveType,
@@ -306,7 +322,7 @@ export default function AssetTransactionForm({
           // A quotable asset is priced on each occurrence's own date. One nothing can
           // quote (EPF/NPS at ₹1 a unit, an FD) carries its price on the schedule, or
           // every occurrence would price to nothing and be skipped.
-          pricePerUnit: canAutoPrice ? undefined : (isBalanceAsset ? 1 : (parseFloat(price) || undefined)),
+          pricePerUnit: canAutoPrice ? undefined : (isBalanceAsset ? 1 : (price === '' ? undefined : parseFloat(price))),
         });
       } else {
         await transactionsAPI.create({ ...data, account: accountId });
@@ -424,22 +440,16 @@ export default function AssetTransactionForm({
                 </span></>
               : (showPurity ? 'Weight (grams)' : 'Units / Quantity')}
           </label>
-          {/* What you hold, and one click to sell all of it — the whole point of
-              starting from a holding instead of a market search. */}
-          {showHeld && heldQty > 0 && (
-            <span style={{ fontSize: '0.6875rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-              <span className="figure">{+heldQty.toFixed(6)}</span> held
-              {txType === 'sell' && (
-                <button type="button" onClick={() => setUnits(String(+heldQty.toFixed(8)))}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-accent)', fontSize: '0.6875rem', padding: 0, fontFamily: 'inherit' }}>
-                  Sell all
-                </button>
-              )}
-            </span>
+          {canSellAll && (
+            <button type="button" aria-pressed={allOn} className={`fill-all${allOn ? ' active' : ''}`}
+              title={isBalanceAsset ? 'Withdraw the whole balance' : `Sell everything ${heldWhen}`}
+              onClick={() => { if (allOn) setTypedUnits(units); setSellAll(!allOn); }}>
+              100%
+            </button>
           )}
         </div>
         <input type="number" step="any" min="0.000001" value={units} {...numericOnly()}
-          onChange={e => setUnits(e.target.value)}
+          onChange={e => { setSellAll(false); setTypedUnits(e.target.value); }}
           className="input-field" required style={{ fontFamily: 'var(--font-mono)' }}
           placeholder={enterAmount ? '5000' : '0.00'} />
         {amountMode ? (
@@ -448,20 +458,30 @@ export default function AssetTransactionForm({
           </p>
         ) : isBalanceAsset && (
           <p style={{ marginTop: 4, fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-            {txType === 'buy' ? 'The amount contributed.' : 'The amount withdrawn.'}
-            {showRate && rate !== '' && ' It then grows at the rate above.'}
+            {txType === 'buy'
+              ? <>The amount contributed.{showRate && rate !== '' && ' It then grows at the rate above.'}</>
+              : balance > 0
+                ? <><span className="figure">{formatCurrency(balance)}</span> estimated balance{date === todayStr() ? '' : ` on ${formatDate(date)}`}, interest included.
+                    {closesBalance && ' This closes it.'}</>
+                : position?.held > 0 ? 'All of this balance was withdrawn on a later date.' : 'The amount withdrawn.'}
           </p>
         )}
-        {/* Overselling is allowed — it opens a short — but it is almost never what
-            someone clicking "Sell" from their own holdings meant to do. */}
+        {showHeld && heldQty > 0 && (
+          <p style={{ marginTop: 4, fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
+            <span className="figure">{formatCount(heldQty, 6)}</span> {heldWhen}
+            {txType === 'sell' && sellable < heldQty - 1e-9 && (
+              <> · <span className="figure">{formatCount(heldQty - sellable, 6)}</span> of it sold later</>
+            )}
+          </p>
+        )}
         {oversell && (
           <p style={{ marginTop: 4, fontSize: '0.75rem', color: 'var(--color-chart-warm)' }}>
-            More than the <span className="figure">{+heldQty.toFixed(6)}</span> held here — this opens a short position.
+            More than the <span className="figure">{formatCount(sellable, 6)}</span> available to sell — this opens a short position.
           </p>
         )}
-        {showHeld && heldQty === 0 && (
+        {showHeld && heldQty === 0 && (isOwned || txType === 'sell') && (
           <p style={{ marginTop: 4, fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-            This account holds none of it.
+            None {heldWhen} in this account.
           </p>
         )}
       </div>

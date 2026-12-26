@@ -18,6 +18,9 @@ import TxnTypeTiles from '../forms/TxnTypeTiles';
 
 const TODAY = todayStr();
 
+// 0 counts when the user typed it; blank does not.
+const entered = (v) => v !== '' && v != null && Number(v) >= 0;
+
 export default function TransactionReview({ data, accounts, accountId, onBack, onDone }) {
   const toast = useToast();
   const { transactions: raw, bankName, accountName, aiParsed, confidence } = data;
@@ -33,6 +36,9 @@ export default function TransactionReview({ data, accounts, accountId, onBack, o
         ...tx,
         selected:   true,
         type:       tx.type,
+        // The parser writes 0 for a figure it could not read, so it starts blank.
+        amount:       tx.amount || '',
+        pricePerUnit: tx.pricePerUnit || '',
         category:   tx.suggestedCategory || '',
         date:       toDateInput(tx.date),
         notes:      tx.notes || '',
@@ -162,7 +168,7 @@ export default function TransactionReview({ data, accounts, accountId, onBack, o
 
     // Validate asset trades have units + price per unit
     const badAssets = toImport.filter(r =>
-      (r.type === 'buy' || r.type === 'sell') && !(Number(r.units) > 0 && Number(r.pricePerUnit) > 0));
+      (r.type === 'buy' || r.type === 'sell') && !(Number(r.units) > 0 && entered(r.pricePerUnit)));
     if (badAssets.length) {
       setError(`${badAssets.length} asset trade(s) need units and a price per unit — expand the row to fill them, or deselect.`);
       return;
@@ -170,7 +176,7 @@ export default function TransactionReview({ data, accounts, accountId, onBack, o
 
     // A hand-added row starts blank, so it can reach here with no amount.
     const badAmounts = toImport.filter(r =>
-      r.type !== 'buy' && r.type !== 'sell' && !(Number(r.amount) > 0));
+      r.type !== 'buy' && r.type !== 'sell' && !entered(r.amount));
     if (badAmounts.length) {
       setError(`${badAmounts.length} transaction(s) need an amount.`);
       return;
@@ -500,8 +506,8 @@ function ReviewRow({ row, accounts, accountId, isLast, onChange }) {
   // line up (usually a fund plan Yahoo does not list) — both need a human look.
   const needsReview =
     (row.type === 'transfer' && !row.toAccount) ? 'Needs account'
-    : (isAsset && !(Number(row.units) > 0 && Number(row.pricePerUnit) > 0)) ? 'Needs price'
-    : (!isAsset && !(Number(row.amount) > 0)) ? 'Needs amount'
+    : (isAsset && !(Number(row.units) > 0 && entered(row.pricePerUnit))) ? 'Needs price'
+    : (!isAsset && !entered(row.amount)) ? 'Needs amount'
     : row.symbolUnresolved ? 'Unknown ticker'
     : row.symbolAmbiguous ? 'Check ticker'
     : null;
@@ -539,7 +545,7 @@ function ReviewRow({ row, accounts, accountId, isLast, onChange }) {
                 not the identity, and for a fund it is an opaque Morningstar code. */}
             {isAsset && row.assetSymbol && <> · <span className="figure">{row.assetSymbol}</span></>}
             {isAsset
-              ? ` · ${row.units || 0} units${row.pricePerUnit ? ` @ ${formatCurrency(row.pricePerUnit)}${row.priceFromClose ? ' (close)' : ''}` : ''}`
+              ? ` · ${row.units || 0} units${entered(row.pricePerUnit) ? ` @ ${formatCurrency(row.pricePerUnit)}${row.priceFromClose ? ' (close)' : ''}` : ''}`
               : (row.category ? ` · ${categoryLabel(row.category)}` : '')}
           </p>
         </div>

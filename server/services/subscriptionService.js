@@ -76,7 +76,7 @@ async function buildOccurrence(sub, userId, dayMs) {
   // Nothing quotes an EPF balance or an FD — such a schedule carries its own price
   // (₹1 a "unit" for a balance asset), so it still fires every period.
   const priceNative = quote?.price ?? sub.pricePerUnit;
-  if (!priceNative) return null;
+  if (priceNative == null) return null;
 
   const currency = normalizeCurrency(quote?.currency || sub.currency);
   const fxRate   = currency ? await fetchFxRate(currency, dayMs) : 1;

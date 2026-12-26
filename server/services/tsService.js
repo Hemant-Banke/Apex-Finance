@@ -91,7 +91,8 @@ function buildAssetTS(assetTxns, pricesBySymbol, startMs, endMs = t1Ms(), seedPr
     for (const tx of (txsByDay[dayMs] || [])) {
       const sym = tx.assetSymbol?.toUpperCase();
       if (sym && tx.units) {
-        holdings[sym] = (holdings[sym] || 0) + directionalAssetImpact(tx.type) * tx.units;
+        const heldBefore = holdings[sym] || 0;
+        holdings[sym] = heldBefore + directionalAssetImpact(tx.type) * tx.units;
         // Cost basis must be INR to sit alongside the (INR) market prices. `amount`
         // is already booked in INR, so derive from it; `pricePerUnit` alone would
         // be the NATIVE figure for a foreign asset. Calibration txns carry no
@@ -99,7 +100,10 @@ function buildAssetTS(assetTxns, pricesBySymbol, startMs, endMs = t1Ms(), seedPr
         const inrUnitCost = tx.amount != null && tx.units
           ? Math.abs(Number(tx.amount) / Number(tx.units))
           : (tx.pricePerUnit != null ? Number(tx.pricePerUnit) : null);
-        if (inrUnitCost != null) {
+        // Free units spread the existing cost over more of them; they never value the rest at 0.
+        if (inrUnitCost === 0 && heldBefore > 0 && bookPrice[sym]) {
+          if (tx.type === 'buy') bookPrice[sym] *= heldBefore / holdings[sym];
+        } else if (inrUnitCost != null) {
           bookPrice[sym] = inrUnitCost;
           basisMs[sym]   = dayMs;
         }

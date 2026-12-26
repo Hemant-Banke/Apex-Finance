@@ -20,7 +20,7 @@ const Transaction     = require('../models/Transaction');
 const AccountHoldings = require('../models/AccountHoldings');
 
 const { fetchLatestPrices, fetchHistoricPrices, lastOnOrBefore, latestSessionDays } = require('./marketDataService');
-const { resolveUnitPrice, isRateAsset, accrueLot, mergeLots } = require('../utils/assetPricing');
+const { resolveUnitPrice, isRateAsset, accruedPrice, accrueLot, mergeLots } = require('../utils/assetPricing');
 const { directionalAssetImpact, isFlatUnits } = require('../utils/transactionHelpers');
 const { midnight, todayMs, t1Ms, todayStr, t1Str, toDateStr } = require('../utils/helpers');
 const { DAY_MS }                  = require('../utils/constants');
@@ -172,6 +172,45 @@ async function replayTrades(userId, account) {
   }
 
   return { pools, realised: { total, bySymbol }, trades, flows };
+}
+
+/**
+ * One account's position in a symbol at the close of a day. `sellable` is what a sale on that
+ * day can take without leaving a later recorded sale short; `accrued` is a rate asset's value then.
+ */
+async function positionOn(userId, { account, symbol, dayMs, exclude }) {
+  const txns = await Transaction
+    .find({
+      user: userId, account, assetSymbol: symbol, type: { $in: ['buy', 'sell'] },
+      ...(exclude && { _id: { $ne: exclude } }),
+    })
+    .select('type assetType units amount date rate')
+    .sort({ date: 1 })
+    .lean()
+    .then(chronological);
+
+  const pos = { units: 0, invested: 0 };
+  const replay = (tx) => {
+    if (!tx.units) return;
+    const dir = directionalAssetImpact(tx.type), amt = tx.amount || 0;
+    applyTrade(pos, dir, tx.units, amt, tx.assetType);
+    if (tx.rate) {
+      pos.lot = accrueLot(pos.lot, tx.rate, midnight(tx.date), dir * amt);
+      pos.rate = tx.rate;
+    }
+  };
+
+  txns.filter(t => midnight(t.date) <= dayMs).forEach(replay);
+  const held = pos.units;
+  const avgCost = held ? pos.invested / held : null;
+  const accrued = held && pos.lot ? accruedPrice(pos.lot.value, pos.rate, pos.lot.basisMs, dayMs) : null;
+
+  let sellable = held;
+  for (const tx of txns.filter(t => midnight(t.date) > dayMs)) {
+    replay(tx);
+    sellable = Math.min(sellable, pos.units);
+  }
+  return { held, sellable: Math.max(0, sellable), avgCost, accrued };
 }
 
 // Same-day trades carry no time, so buys go first: an intraday round trip is a buy then a
@@ -360,7 +399,8 @@ async function computeBook(userId, { live: wantLive = true, account = null } = {
       priced: basisPrice != null,
 
       unrealisedPnl,
-      unrealisedPnlPct: invested ? (unrealisedPnl / Math.abs(invested)) * 100 : 0,
+      // A holding that cost nothing has a gain but no percentage.
+      unrealisedPnlPct: invested ? (unrealisedPnl / Math.abs(invested)) * 100 : null,
       realisedPnl:      replay.realised.bySymbol[sym] || 0,
 
       dayChange,
@@ -768,4 +808,4 @@ function allocationByType(holdings) {
     .sort((a, b) => b.value - a.value);
 }
 
-module.exports = { getPortfolio, getContribution, allocationByType, assetValuesByAccount };
+module.exports = { getPortfolio, getContribution, positionOn, allocationByType, assetValuesByAccount };
