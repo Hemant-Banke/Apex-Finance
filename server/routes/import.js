@@ -9,7 +9,7 @@ const llmService         = require('../lib/llmService');
 const categoryProfile    = require('../services/categoryProfileService');
 const { getUserCategoryTaxonomy } = require('../services/categoryService');
 const { resolveStatementAssets }  = require('../services/symbolResolver');
-const { MISC_CATEGORY, normalizeCategory }  = require('../lib/categoryRules');
+const { MISC_CATEGORY, matchRule, normalizeCategory }  = require('../lib/categoryRules');
 const conf                = require('../lib/confidence');
 const { buildFeatures }   = require('../lib/txnFeatures');
 
@@ -45,8 +45,8 @@ const upload = multer({
 /**
  * Fill each income/expense transaction's `suggestedCategory` in layers, cheapest
  * first, so the LLM is only called for what earlier layers couldn't classify:
- *   1. regex keyword rules  (already applied in buildTx)
- *   2. the user's learned category profile (decisive, no model call)
+ *   1. the user's learned category profile (decisive, no model call)
+ *   2. regex keyword rules  (applied in buildTx; they stand where there is no habit)
  *   3. the LLM (only for whatever remains, with the profile as context)
  *   4. Other → Miscellaneous fallback for anything still unclassified
  * Every step is best-effort; a failure just leaves earlier suggestions in place.
@@ -74,27 +74,29 @@ async function applySmartCategories(userId, result) {
     income:  new Set(taxonomy.income.map(o => o.code)),
   };
 
-  // Layer 1 (regex) already ran in buildTx → suggestedCategory. Collect the rest.
-  for (const t of cashRows) if (t.suggestedCategory) scoreCategory(t, 'rule', conf.CATEGORY.rule);
-  let pending = cashRows.filter(t => !t.suggestedCategory);
+  // Layer 1 — the user's own past choices, which outrank the built-in rules.
+  try {
+    const preds = await categoryProfile.predictFromProfile(
+      userId,
+      cashRows.map(t => ({
+        id: t.id, type: t.type, narration: t.narration, amount: t.amount, date: t.date,
+        keyword: t.suggestedCategory ? matchRule(t.narration, t.type)?.keyword : undefined,
+      })),
+      validByType,
+    );
+    for (const t of cashRows) {
+      const p = preds[t.id];
+      if (!p) continue;
+      t.suggestedCategory = p.code;
+      scoreCategory(t, 'profile', p.confidence);
+    }
+  } catch (err) { console.error('Profile categorization failed:', err.message); }
 
-  // Layer 2 — learned profile (decisive merchant→category).
-  if (pending.length) {
-    try {
-      const preds = await categoryProfile.predictFromProfile(
-        userId,
-        pending.map(t => ({ id: t.id, type: t.type, narration: t.narration, amount: t.amount, date: t.date })),
-        validByType,
-      );
-      for (const t of pending) {
-        const p = preds[t.id];
-        if (!p) continue;
-        t.suggestedCategory = p.code;
-        scoreCategory(t, 'profile', p.confidence);
-      }
-      pending = pending.filter(t => !t.suggestedCategory);
-    } catch (err) { console.error('Profile categorization failed:', err.message); }
+  // Layer 2 — the keyword rules, already applied by buildTx, stand where there is no habit.
+  for (const t of cashRows) {
+    if (t.suggestedCategory && !t.confidenceParts?.category) scoreCategory(t, 'rule', conf.CATEGORY.rule);
   }
+  const pending = cashRows.filter(t => !t.suggestedCategory);
 
   // Layer 3 — LLM for whatever remains, primed with the user's profile.
   if (pending.length && llmService.isLLMAvailable()) {

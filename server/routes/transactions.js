@@ -26,9 +26,9 @@ const { positionOn }            = require('../services/portfolioService');
  * only ever surfaced in the logs. An import is precisely when the profile has the most
  * to learn, so it was the worst possible place to drop it.
  */
-function learnCategories(userId, rows) {
+function learnCategories(userId, rows, replaced) {
   if (!rows.length) return;
-  categoryProfile.recordTransactions(userId, rows).catch(console.error);
+  categoryProfile.recordTransactions(userId, rows, replaced).catch(console.error);
 }
 
 const router = express.Router();
@@ -150,8 +150,8 @@ router.put('/:id', asyncHandler(async (req, res) => {
   await txService.onUpdate(req.user._id, oldTx, req.body).catch(console.error);
   learnCategories(req.user._id, [{
     type: transaction.type, category: transaction.category, amount: transaction.amount,
-    date: transaction.date, narration: req.body.narration,
-  }]);
+    date: transaction.date, narration: req.body.narration || transaction.notes,
+  }], [oldTx]);
 
   res.json(transaction);
 }));

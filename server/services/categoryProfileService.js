@@ -32,14 +32,38 @@ const emptyCategory = () => ({
   count: 0, amtSum: 0, amtSqSum: 0, firstDate: null, lastDate: null,
 });
 
+/** Take one transaction's vote back out of a category's profile. */
+function withdraw(c, t) {
+  const amt = Number(t.amount) || 0;
+  const d   = new Date(t.date);
+  if (isNaN(d) || !c.count) return;
+  const dow = d.getUTCDay();
+  const dom = d.getUTCDate() - 1;
+
+  c.count   -= 1;
+  c.amtSum   = Math.max(0, c.amtSum - amt);
+  c.amtSqSum = Math.max(0, c.amtSqSum - amt * amt);
+  c.dow[dow] = Math.max(0, (c.dow[dow] || 0) - 1);
+  c.dom[dom] = Math.max(0, (c.dom[dom] || 0) - 1);
+  for (const tok of extractMerchantTokens(t.narration || t.notes || '')) {
+    const key = sanitize(tok);
+    if (!c.merchants?.[key]) continue;
+    c.merchants[key] -= 1;
+    if (!c.merchants[key]) delete c.merchants[key];
+  }
+}
+
 /**
  * Fold user-confirmed transactions into the profile. Misc/uncategorized and
  * non-cash rows are ignored so the profile only learns real signal.
+ * `replaced` holds the old versions of edited rows, whose votes are withdrawn.
  */
-async function recordTransactions(userId, txns) {
-  const relevant = (txns || []).filter(t =>
+async function recordTransactions(userId, txns, replaced = []) {
+  const learnable = rows => (rows || []).filter(t =>
     isIncomeExpense(t) && t.category && t.category !== 'general' && !isMiscCategory(t.category));
-  if (!relevant.length) return;
+  const relevant = learnable(txns);
+  const outdated = learnable(replaced);
+  if (!relevant.length && !outdated.length) return;
 
   // Upsert rather than find-or-construct: two requests arriving together would both
   // see no profile, both build one, and the loser would die on the unique `user` index.
@@ -52,6 +76,10 @@ async function recordTransactions(userId, txns) {
   );
 
   const cats = doc.categories || {};
+
+  for (const t of outdated) {
+    if (cats[t.category]) withdraw(cats[t.category], t);
+  }
 
   for (const t of relevant) {
     const amt = Number(t.amount) || 0;
@@ -137,13 +165,38 @@ function similarity(c, { tokens, merchantHits, merchantTotal, amt, dow, dom, dat
   return { score, merchantShare };
 }
 
+// A merchant's habit counts once it was filed the same way this often, and most of the time.
+const MIN_MERCHANT_VOTES = 3;
+
+/**
+ * Where the user files one known merchant, judged on its name alone.
+ * Other words in the narration (bank, UPI handle) get no vote.
+ */
+function merchantHabit(keyword, tokens, candidates) {
+  const words = extractMerchantTokens(keyword)
+    .map(w => tokens.filter(t => t.includes(w)).map(sanitize))
+    .filter(matches => matches.length);
+  if (!words.length) return null;
+
+  let best = null, bestVotes = 0, total = 0;
+  for (const [code, c] of candidates) {
+    const votes = Math.min(...words.map(keys => Math.max(...keys.map(k => c.merchants?.[k] || 0))));
+    total += votes;
+    if (votes > bestVotes) { best = code; bestVotes = votes; }
+  }
+  if (bestVotes < MIN_MERCHANT_VOTES || bestVotes / total <= 0.5) return null;
+  return { code: best, confidence: 0.70 + 0.25 * (bestVotes / total) };
+}
+
 /**
  * Predict categories for items whose closest-matching category is decisively
  * closer than the runner-up. Returns `{ [id]: { code, confidence } }` for
  * confident items — the caller shows the score, so "your past choices" can be
  * distinguished from "your past choices, barely".
  *
- * @param {Array<{id,type,narration,amount,date}>} items
+ * An item with a `keyword` (a merchant the built-in rules know) is judged on that name only.
+ *
+ * @param {Array<{id,type,narration,amount,date,keyword?}>} items
  * @param {{ expense: Set<string>, income: Set<string> }} validByType
  */
 async function predictFromProfile(userId, items, validByType) {
@@ -159,6 +212,12 @@ async function predictFromProfile(userId, items, validByType) {
     if (!candidates.length) continue;
 
     const tokens = extractMerchantTokens(it.narration || '');
+    if (it.keyword) {
+      const habit = merchantHabit(it.keyword, tokens, candidates);
+      if (habit) out[it.id] = habit;
+      continue;
+    }
+
     const amt    = Number(it.amount) || 0;
     const d      = it.date ? new Date(it.date) : null;
     const valid  = d && !isNaN(d);

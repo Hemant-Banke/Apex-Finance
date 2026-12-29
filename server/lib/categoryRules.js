@@ -58,16 +58,19 @@ const RULES = [
   { kw: ['RENT RECEIVED', 'RENTAL INCOME', 'TENANT PAYMENT'], income: 'tp_rental_inc/ts_property_rent' },
 ];
 
-function autoCategory(narration, type) {
+/** The first rule that fits, with the keyword that matched: `{ code, keyword }`, or null. */
+function matchRule(narration, type) {
   const upper = (narration || '').toUpperCase();
   for (const rule of RULES) {
-    const matches = rule.kw.some(k => upper.includes(k));
-    if (!matches) continue;
-    if (type === 'expense' && rule.expense) return rule.expense;
-    if (type === 'income' && rule.income) return rule.income;
+    const keyword = rule.kw.find(k => upper.includes(k));
+    if (!keyword) continue;
+    if (type === 'expense' && rule.expense) return { code: rule.expense, keyword };
+    if (type === 'income' && rule.income) return { code: rule.income, keyword };
   }
   return null;
 }
+
+const autoCategory = (narration, type) => matchRule(narration, type)?.code ?? null;
 
 // Fallback categories when nothing else classifies an import.
 const MISC_CATEGORY = { expense: 'tp_other_exp/ts_misc_exp', income: 'tp_other_inc/ts_misc_inc' };
@@ -111,4 +114,4 @@ function extractMerchantTokens(text) {
   )];
 }
 
-module.exports = { autoCategory, extractMerchantTokens, MISC_CATEGORY, isMiscCategory, normalizeCategory };
+module.exports = { autoCategory, matchRule, extractMerchantTokens, MISC_CATEGORY, isMiscCategory, normalizeCategory };
